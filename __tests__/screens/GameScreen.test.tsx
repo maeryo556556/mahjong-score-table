@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, Modal } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import GameScreen from '../../screens/GameScreen';
 import { initDatabase, createGame, getScoreHistory, getChipHistory, getNextHanchan } from '../../database';
@@ -137,5 +137,25 @@ describe('GameScreen: スコア入力 → 記録', () => {
     expect(Alert.alert).toHaveBeenCalledWith('完了', 'チップ移動を記録しました');
     const chips = Object.fromEntries(getChipHistory(gameId).map(c => [c.player_name, c.chip_point]));
     expect(chips).toEqual({ 東家: 2, 南家: -2, 西家: 0, 北家: 0 });
+  });
+});
+
+describe('GameScreen: Android の戻るボタンでモーダルを閉じる（Issue #116）', () => {
+  beforeEach(() => {
+    initDatabase();
+  });
+
+  it('名前変更モーダルは onRequestClose でキャンセルと同じく閉じ、名前は変わらない', () => {
+    renderGame();
+    fireEvent.press(screen.getByLabelText('名前変更'));
+    fireEvent.changeText(screen.getByLabelText('プレイヤー1の名前'), '別名');
+    expect(screen.getByText('プレイヤー名を変更')).toBeOnTheScreen();
+
+    const renameModal = screen.UNSAFE_getAllByType(Modal).find(m => m.props.visible);
+    fireEvent(renameModal!, 'requestClose');
+
+    expect(screen.queryByText('プレイヤー名を変更')).toBeNull();
+    expect(screen.queryByText('別名')).toBeNull();
+    expect(screen.getAllByText('東家').length).toBeGreaterThan(0);
   });
 });

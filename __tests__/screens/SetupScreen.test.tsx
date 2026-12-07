@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, Modal } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import SetupScreen from '../../screens/SetupScreen';
 import { initDatabase, getCurrentGame, getPlayerNames, getGameById } from '../../database';
@@ -74,5 +74,25 @@ describe('SetupScreen: 新規ゲーム開始', () => {
     renderSetup();
     expect(screen.queryByText('過去のゲームを見る')).toBeNull();
     expect(screen.getByText('過去のゲーム 0件（お気に入り 0件）')).toBeOnTheScreen();
+  });
+});
+
+describe('SetupScreen: Android の戻るボタンでモーダルを閉じる（Issue #116）', () => {
+  beforeEach(() => {
+    initDatabase();
+  });
+
+  it('取り込みモーダルは onRequestClose でキャンセルと同じく閉じ、入力中のコードも消える', () => {
+    renderSetup();
+    fireEvent.press(screen.getByText('ゲームを取り込む'));
+    fireEvent.changeText(screen.getByLabelText('6桁のセッションコード'), '123');
+    expect(screen.getByText('キャンセル')).toBeOnTheScreen();
+
+    const importModal = screen.UNSAFE_getAllByType(Modal).find(m => m.props.visible);
+    fireEvent(importModal!, 'requestClose');
+    expect(screen.queryByText('キャンセル')).toBeNull();
+
+    fireEvent.press(screen.getByText('ゲームを取り込む'));
+    expect(screen.getByLabelText('6桁のセッションコード').props.value).toBe('');
   });
 });

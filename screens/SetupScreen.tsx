@@ -236,6 +236,12 @@ export default function SetupScreen({
     startNewGame();
   };
 
+  // キャンセルボタンと Android の戻るボタン（onRequestClose）で共通の閉じ方
+  const closeImportModal = () => {
+    setShowImportModal(false);
+    setImportCode('');
+  };
+
   const handleImport = () => {
     const rawInput = importCode.trim();
     if (!rawInput) {
@@ -411,7 +417,7 @@ export default function SetupScreen({
           </View>
         </ScrollView>
 
-        <Modal visible={showImportModal} transparent animationType="fade">
+        <Modal visible={showImportModal} transparent animationType="fade" onRequestClose={closeImportModal}>
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View style={styles.modalOverlay}>
             <View style={styles.importModalContent}>
@@ -461,7 +467,7 @@ export default function SetupScreen({
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.importModalButton, styles.importModalCancelButton]}
-                  onPress={() => { setShowImportModal(false); setImportCode(''); }}
+                  onPress={closeImportModal}
                 >
                   <Text style={styles.importModalCancelText}>キャンセル</Text>
                 </TouchableOpacity>

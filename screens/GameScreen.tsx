@@ -295,6 +295,10 @@ export default function GameScreen({
     }
   };
 
+  // 閉じるボタンと Android の戻るボタン（onRequestClose）で共通の閉じ方
+  const closeLiveModal = () => setShowLiveModal(false);
+  const closeFinishedShareModal = () => setShowFinishedShareModal(false);
+
   const handleCopyLiveCode = async () => {
     if (!hostSession) return;
     await Clipboard.setStringAsync(hostSession.code);
@@ -495,6 +499,8 @@ export default function GameScreen({
     setRenameDraft([...players]);
     setShowRenameModal(true);
   };
+
+  const closeRenameModal = () => setShowRenameModal(false);
 
   const handleConfirmRename = () => {
     const error = validatePlayerNamesChange(players, renameDraft);
@@ -918,11 +924,11 @@ export default function GameScreen({
           />
         )}
         {!readOnly && (
-          <Modal visible={showRenameModal} transparent animationType="fade">
+          <Modal visible={showRenameModal} transparent animationType="fade" onRequestClose={closeRenameModal}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
               <KeyboardAvoidingView
                 style={styles.modalOverlay}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               >
                 <View style={styles.shareModalContent}>
                   <Text style={styles.shareModalTitle}>プレイヤー名を変更</Text>
@@ -950,7 +956,7 @@ export default function GameScreen({
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.shareModalButton, styles.shareModalCloseButton]}
-                      onPress={() => setShowRenameModal(false)}
+                      onPress={closeRenameModal}
                     >
                       <Text style={styles.shareModalCloseText}>キャンセル</Text>
                     </TouchableOpacity>
@@ -961,7 +967,7 @@ export default function GameScreen({
           </Modal>
         )}
         {!readOnly && (
-          <Modal visible={showLiveModal && !!hostSession} transparent animationType="fade">
+          <Modal visible={showLiveModal && !!hostSession} transparent animationType="fade" onRequestClose={closeLiveModal}>
             <View style={styles.modalOverlay}>
               <View style={styles.shareModalContent}>
                 <Text style={styles.shareModalTitle}>リアルタイム共有</Text>
@@ -983,7 +989,7 @@ export default function GameScreen({
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.shareModalButton, styles.shareModalCloseButton]}
-                    onPress={() => setShowLiveModal(false)}
+                    onPress={closeLiveModal}
                   >
                     <Text style={styles.shareModalCloseText}>閉じる</Text>
                   </TouchableOpacity>
@@ -993,7 +999,7 @@ export default function GameScreen({
           </Modal>
         )}
         {readOnly && !isLiveViewer && (
-          <Modal visible={showFinishedShareModal && !!finishedShare} transparent animationType="fade">
+          <Modal visible={showFinishedShareModal && !!finishedShare} transparent animationType="fade" onRequestClose={closeFinishedShareModal}>
             <View style={styles.modalOverlay}>
               <View style={styles.shareModalContent}>
                 <Text style={styles.shareModalTitle}>ゲームを共有</Text>
@@ -1021,7 +1027,7 @@ export default function GameScreen({
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.shareModalButton, styles.shareModalCloseButton]}
-                    onPress={() => setShowFinishedShareModal(false)}
+                    onPress={closeFinishedShareModal}
                   >
                     <Text style={styles.shareModalCloseText}>閉じる</Text>
                   </TouchableOpacity>

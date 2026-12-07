@@ -40,6 +40,17 @@
         {
           "enableFTS": false
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "android": {
+            "image": "./assets/adaptive-icon.png",
+            "imageWidth": 200,
+            "resizeMode": "contain",
+            "backgroundColor": "#1e3c72"
+          }
+        }
       ]
     ],
     "extra": {
