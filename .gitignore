@@ -46,3 +46,6 @@ app-example
 .idea
 # generate_assets.py のフォントキャッシュ
 .cache/
+
+# Google Play 提出用サービスアカウントキー（eas.json の submit.production.android で参照）
+google-service-account.json
