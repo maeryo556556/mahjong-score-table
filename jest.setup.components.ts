@@ -28,6 +28,12 @@ jest.mock('expo-sqlite', () => require('./__tests__/support/sqliteMock'));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
+// ステータスバー: 実機の StatusBar は更新を setImmediate で遅延させるため、フェイクタイマーを使うテストの後片付けが終わらなくなる。
+// 何も描画しないモックにし、どのスタイルが指定されたかは呼び出し時の props で確かめる（Issue #120）
+jest.mock('expo-status-bar', () => ({
+  StatusBar: jest.fn(() => null),
+}));
+
 // Firebase（リアルタイム共有）: テストでは通信しない。呼ばれたら失敗として扱う
 jest.mock('./firebase', () => ({
   getLiveSessionService: jest.fn(() => {

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  StyleSheet,
   ScrollView,
   Alert,
   Modal,
@@ -20,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 import * as Clipboard from 'expo-clipboard';
 import {
   getPlayerNames,
@@ -53,6 +53,7 @@ import HistoryTable from '../components/HistoryTable';
 import SummaryCards from '../components/SummaryCards';
 import FinishGameModal from '../components/FinishGameModal';
 import { BroadcastIcon, CelebrateIcon, PencilIcon, SendIcon, TileIcon } from '../components/icons/HandDrawnIcons';
+import { makeStyles, useThemeColors } from '../theme';
 
 interface GameScreenProps {
   /** ローカルのゲームID。ライブ閲覧（liveSessionCode 指定）時は未使用 */
@@ -95,6 +96,8 @@ export default function GameScreen({
   liveSessionCode,
   onSavedLiveGame,
 }: GameScreenProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   const gameId = gameIdProp ?? 0;
   const isLiveViewer = !!liveSessionCode;
   const readOnly = readOnlyProp || isLiveViewer;
@@ -636,10 +639,13 @@ export default function GameScreen({
   const isLiveMode = isLiveViewer && liveViewer.liveMode;
   // ゲスト: 最初のデータを受け取るまでは総合スコア・記録履歴も表示しない（Issue #58）
   const isLiveConnecting = isLiveViewer && !liveGame;
-  const gradientColors: [string, string] = isLiveMode ? ['#f9a825', '#fdd835'] : ['#1e3c72', '#2a5298'];
+  const gradientColors = isLiveMode ? colors.liveBackgroundGradient : colors.backgroundGradient;
+  // 背景の上に置くアイコン・読み込み表示の色（閲覧モードは黄色基調の背景に合わせた色）
+  const headerInk = isLiveMode ? colors.onLiveBackground : colors.onBackground;
 
   return (
     <LinearGradient colors={gradientColors} style={styles.gradient}>
+      {isLiveMode && <StatusBar style={colors.liveStatusBar} />}
       <SafeAreaView style={styles.container}>
         <ScrollView
           ref={scrollViewRef}
@@ -721,7 +727,7 @@ export default function GameScreen({
             <View style={[styles.liveBanner, isLiveMode && styles.liveBannerLive]}>
               {/* 閲覧モードでは共有コードは表示しない（Issue #58） */}
               <View style={styles.iconTitleRow}>
-                <BroadcastIcon size={18} color={isLiveMode ? '#3e2723' : '#fff'} />
+                <BroadcastIcon size={18} color={headerInk} />
                 <Text style={[styles.liveBannerTitle, isLiveMode && styles.liveModeText]}>
                   {liveViewer.title}
                 </Text>
@@ -730,7 +736,7 @@ export default function GameScreen({
                 <View style={[styles.loadingRow, styles.liveBannerLoadingRow]}>
                   <ActivityIndicator
                     size="small"
-                    color={isLiveMode ? '#3e2723' : '#fff'}
+                    color={headerInk}
                     style={styles.loadingIndicator}
                     testID="live-join-loading"
                   />
@@ -816,9 +822,9 @@ export default function GameScreen({
             >
               <View style={styles.loadingRow}>
                 {liveStarting ? (
-                  <ActivityIndicator size="small" color="#3e2723" style={styles.loadingIndicator} testID="live-start-loading" />
+                  <ActivityIndicator size="small" color={colors.onLiveStartButton} style={styles.loadingIndicator} testID="live-start-loading" />
                 ) : (
-                  <BroadcastIcon size={20} color="#3e2723" style={styles.loadingIndicator} />
+                  <BroadcastIcon size={20} color={colors.onLiveStartButton} style={styles.loadingIndicator} />
                 )}
                 <Text style={styles.liveStartButtonText}>
                   {liveStarting ? '共有を開始しています…' : 'リアルタイム共有を開始'}
@@ -927,7 +933,7 @@ export default function GameScreen({
                     hitSlop={RECORD_BUTTON_HIT_SLOP}
                     accessibilityRole="button"
                   >
-                    <Text style={styles.recordButtonText}>チップを記録</Text>
+                    <Text style={[styles.recordButtonText, styles.chipButtonText]}>チップを記録</Text>
                   </TouchableOpacity>
               </View>
               </View>
@@ -937,7 +943,7 @@ export default function GameScreen({
           {/* ゲスト: 最初のデータを受け取るまでローディング表示 */}
           {isLiveViewer && !liveGame && (
             <View style={styles.liveConnectingCard}>
-              <ActivityIndicator size="large" color={isLiveMode ? '#3e2723' : '#fff'} testID="live-connecting-indicator" />
+              <ActivityIndicator size="large" color={headerInk} testID="live-connecting-indicator" />
               <Text style={[styles.liveConnectingText, isLiveMode && styles.liveModeText]}>接続中…</Text>
             </View>
           )}
@@ -1001,6 +1007,7 @@ export default function GameScreen({
                           setRenameDraft(prev => prev.map((n, i) => (i === index ? text : n)));
                         }}
                         placeholder={players[index]}
+                        placeholderTextColor={colors.inputPlaceholder}
                         accessibilityLabel={`プレイヤー${index + 1}の名前`}
                       />
                     </View>
@@ -1120,7 +1127,7 @@ const HEADER_ACTION_HIT_SLOP = { top: 5, bottom: 5 }; // 名前変更・中断�
 const RECORD_BUTTON_HIT_SLOP = { top: 4, bottom: 4 }; // リセット・記録: 高さ約41pt
 const LIVE_BANNER_BUTTON_HIT_SLOP = { top: 4, bottom: 4 }; // 対局を履歴に保存: 高さ約37pt
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   gradient: {
     flex: 1,
   },
@@ -1139,7 +1146,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: c.onBackground,
     fontVariant: ['tabular-nums'],
   },
   headerTitleShrink: {
@@ -1149,11 +1156,11 @@ const styles = StyleSheet.create({
   backButton: {
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: c.onBackgroundButton,
     borderRadius: 6,
   },
   backButtonText: {
-    color: '#fff',
+    color: c.onBackground,
     fontWeight: 'bold',
     fontSize: 14,
   },
@@ -1177,7 +1184,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   headerActionButtonText: {
-    color: '#fff',
+    color: c.onBackground,
     fontSize: 13,
     lineHeight: 18,
     fontWeight: 'bold',
@@ -1185,19 +1192,19 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   suspendButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: c.onBackgroundButton,
+    borderColor: c.onBackgroundBorder,
   },
   finishButton: {
-    backgroundColor: '#dc3545',
-    borderColor: '#dc3545',
+    backgroundColor: c.danger,
+    borderColor: c.danger,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -1209,13 +1216,13 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     marginBottom: 12,
     borderBottomWidth: 2,
-    borderBottomColor: '#2a5298',
+    borderBottomColor: c.accentLine,
     paddingBottom: 6,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
   },
   inputGrid: {
     flexDirection: 'row',
@@ -1224,11 +1231,11 @@ const styles = StyleSheet.create({
   },
   totalPreview: {
     fontSize: 12,
-    color: '#28a745',
+    color: c.scorePositive,
     fontVariant: ['tabular-nums'],
   },
   totalPreviewError: {
-    color: '#dc3545',
+    color: c.scoreNegative,
   },
   buttonRow: {
     flexDirection: 'row',
@@ -1236,52 +1243,55 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   recordButton: {
-    backgroundColor: '#2a5298',
+    backgroundColor: c.primary,
     borderRadius: 6,
     padding: 12,
     alignItems: 'center',
   },
   resetButton: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: '#adb5bd',
+    borderColor: c.borderStrong,
   },
   resetButtonText: {
-    color: '#6c757d',
+    color: c.textMuted,
     fontSize: 14,
     fontWeight: 'bold',
   },
   scoreButton: {
-    backgroundColor: '#28a745',
+    backgroundColor: c.success,
   },
   chipButton: {
-    backgroundColor: '#ffc107',
+    backgroundColor: c.warning,
   },
   recordButtonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  chipButtonText: {
+    color: c.onWarning,
   },
   shareButton: {
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: '#2a5298',
+    backgroundColor: c.primary,
     borderRadius: 6,
   },
   shareButtonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontWeight: 'bold',
     fontSize: 14,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: c.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
   shareModalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 16,
     padding: 24,
     width: '100%',
@@ -1290,13 +1300,13 @@ const styles = StyleSheet.create({
   shareModalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
     textAlign: 'center',
     marginBottom: 12,
   },
   shareModalDescription: {
     fontSize: 13,
-    color: '#666',
+    color: c.textSecondary,
     textAlign: 'center',
     marginBottom: 16,
     lineHeight: 20,
@@ -1310,13 +1320,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   shareModalShareButton: {
-    backgroundColor: '#2a5298',
+    backgroundColor: c.primary,
   },
   shareModalCopyButton: {
-    backgroundColor: '#28a745',
+    backgroundColor: c.success,
   },
   shareModalButtonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -1330,8 +1340,8 @@ const styles = StyleSheet.create({
   // ---- プレイヤー名の変更 ----
   renameButton: {
     gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    borderColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: c.onBackgroundTint,
+    borderColor: c.onBackgroundBorder,
   },
   renameInputRow: {
     flexDirection: 'row',
@@ -1341,78 +1351,78 @@ const styles = StyleSheet.create({
   renameInputLabel: {
     width: 84,
     fontSize: 13,
-    color: '#555',
+    color: c.textLabel,
   },
   renameInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#ced4da',
+    borderColor: c.inputBorder,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
-    color: '#212529',
+    color: c.inputText,
   },
   renameModalButtons: {
     marginTop: 8,
   },
   shareModalCloseButton: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: c.neutralButton,
   },
   shareModalCloseText: {
-    color: '#666',
+    color: c.textSecondary,
     fontSize: 16,
     fontWeight: 'bold',
   },
   liveBadge: {
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: '#dc3545',
+    backgroundColor: c.danger,
     borderRadius: 6,
   },
   liveBadgeInactive: {
-    backgroundColor: '#6c757d',
+    backgroundColor: c.secondary,
   },
   liveBadgeText: {
-    color: '#fff',
+    color: c.onFilled,
     fontWeight: 'bold',
     fontSize: 14,
   },
   liveBanner: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: c.onBackgroundTint,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.4)',
+    borderColor: c.onBackgroundBorder,
     padding: 12,
     marginBottom: 16,
   },
   liveBannerTitle: {
-    color: '#fff',
+    color: c.onBackground,
     fontSize: 15,
     fontWeight: 'bold',
   },
   liveBannerText: {
-    color: 'rgba(255,255,255,0.85)',
+    color: c.onBackgroundMuted,
     fontSize: 12,
     marginTop: 4,
   },
   liveBannerError: {
-    color: '#ffc107',
+    color: c.onBackgroundWarning,
     fontSize: 12,
     marginTop: 4,
   },
   liveBannerButton: {
-    backgroundColor: '#28a745',
+    backgroundColor: c.success,
     borderRadius: 6,
     padding: 10,
     alignItems: 'center',
     marginTop: 10,
   },
   liveBannerButtonDisabled: {
-    backgroundColor: '#6c757d',
+    backgroundColor: c.secondary,
   },
   liveBannerButtonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontWeight: 'bold',
     fontSize: 14,
   },
@@ -1420,7 +1430,7 @@ const styles = StyleSheet.create({
     fontSize: 36,
     fontWeight: 'bold',
     letterSpacing: 6,
-    color: '#1e3c72',
+    color: c.textHeading,
     textAlign: 'center',
     marginBottom: 8,
     fontFamily: 'monospace',
@@ -1428,31 +1438,31 @@ const styles = StyleSheet.create({
   },
   liveExpiresText: {
     fontSize: 12,
-    color: '#666',
+    color: c.textSecondary,
     textAlign: 'center',
     marginBottom: 16,
   },
   // ---- 共有モード（黄色背景）用 ----
   liveModeText: {
-    color: '#3e2723',
+    color: c.onLiveBackground,
   },
   liveModeSubText: {
-    color: 'rgba(62,39,35,0.85)',
+    color: c.onLiveBackgroundMuted,
   },
   backButtonLive: {
-    backgroundColor: 'rgba(62,39,35,0.12)',
+    backgroundColor: c.onLiveBackgroundButton,
   },
   liveBannerLive: {
-    backgroundColor: 'rgba(255,255,255,0.6)',
-    borderColor: '#f57f17',
+    backgroundColor: c.liveBanner,
+    borderColor: c.liveBannerBorder,
     borderWidth: 2,
   },
   liveBannerErrorLive: {
-    color: '#c62828',
+    color: c.liveBannerError,
   },
   // ---- リアルタイム共有の開始ボタン ----
   liveStartButton: {
-    backgroundColor: '#fdd835',
+    backgroundColor: c.liveStartButton,
     borderRadius: 10,
     paddingVertical: 14,
     paddingHorizontal: 16,
@@ -1460,7 +1470,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
@@ -1468,7 +1478,7 @@ const styles = StyleSheet.create({
   },
   chipCard: {
     // チップ移動エリアはクリーム色で他の入力エリアと区別する（Issue #60: 少し濃くした）
-    backgroundColor: '#ffecb3',
+    backgroundColor: c.chipSurface,
   },
   loadingRow: {
     flexDirection: 'row',
@@ -1491,7 +1501,7 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
   },
   liveConnectingText: {
-    color: '#fff',
+    color: c.onBackground,
     fontSize: 14,
     marginTop: 12,
   },
@@ -1499,12 +1509,12 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   liveStartButtonText: {
-    color: '#3e2723',
+    color: c.onLiveStartButton,
     fontSize: 16,
     fontWeight: 'bold',
   },
   liveStartButtonSubText: {
-    color: 'rgba(62,39,35,0.8)',
+    color: c.onLiveStartButtonMuted,
     fontSize: 12,
     marginTop: 4,
   },
@@ -1518,19 +1528,19 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(30, 60, 114, 0.85)',
+    backgroundColor: c.floatingButton,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 5,
   },
   scrollTopIcon: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 22,
     fontWeight: 'bold',
     marginTop: -2,
   },
-});
+}));

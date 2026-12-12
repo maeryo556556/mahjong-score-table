@@ -14,6 +14,7 @@ import { initDatabase, importShareData, getFinishedGames, getJoinedSessions } fr
 import { createLiveSessionService, buildSessionDoc, SESSION_TTL_MS } from '../../liveSession';
 import type { SessionBackend } from '../../liveSession';
 import { getLiveSessionService } from '../../firebase';
+import { StatusBar } from 'expo-status-bar';
 import type { ShareGameDataV2 } from '../../utils';
 
 // app/index.tsx はディープリンクのパラメータだけ expo-router から読む
@@ -259,5 +260,41 @@ describe('閲覧モード: 有効期限切れ（Issue #108）', () => {
     // セットアップ画面に戻る
     expect(screen.getAllByPlaceholderText('名前を入力')).toHaveLength(4);
     expect(getFinishedGames()).toHaveLength(0);
+  });
+});
+
+describe('閲覧モードのステータスバー（Issue #120）', () => {
+  // 端末の外観設定（react-native の useColorScheme）を差し替える
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const ReactNative = require('react-native');
+  const statusBarStyles = () => (StatusBar as unknown as jest.Mock).mock.calls.map(([props]) => props.style);
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: NOW });
+    initDatabase();
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const memory = createMemoryBackend();
+    memory.docs.set(CODE, { ...buildSessionDoc(game, 'host-uid', NOW, false) });
+    (getLiveSessionService as jest.Mock).mockReturnValue(createLiveSessionService(memory.backend));
+    (StatusBar as unknown as jest.Mock).mockClear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['light', 'dark'],
+    ['dark', 'light'],
+  ] as const)('外観設定が %s のとき、黄色基調の背景では文字色 %s のステータスバーにする', async (scheme, expected) => {
+    jest.spyOn(ReactNative, 'useColorScheme', 'get').mockReturnValue(() => scheme);
+    renderViewer();
+    // 接続中から黄色基調の背景になる
+    expect(statusBarStyles().at(-1)).toBe(expected);
+    await flushJoin();
+
+    expect(screen.getByText('閲覧中')).toBeOnTheScreen();
+    expect(statusBarStyles().at(-1)).toBe(expected);
   });
 });
