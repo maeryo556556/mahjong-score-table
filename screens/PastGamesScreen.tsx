@@ -35,6 +35,7 @@ import type { PlayerFinalScore } from '../utils';
 import { StarIcon, TileFanIcon, TileIcon } from '../components/icons/HandDrawnIcons';
 import { isLocalSessionActive, selectRejoinableSessions } from '../liveSession';
 import type { JoinedSession } from '../liveSession';
+import { triggerHaptic } from '../haptics';
 
 interface PastGamesScreenProps {
   onSelectGame: (gameId: number) => void;
@@ -125,6 +126,7 @@ export default function PastGamesScreen({ onSelectGame, onBack, onResumeLiveGame
             deleteGames(ids);
             exitSelection();
             refreshGames();
+            triggerHaptic('warning');
           },
         },
       ]
