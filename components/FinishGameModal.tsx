@@ -151,12 +151,16 @@ export default function FinishGameModal({
             <TouchableOpacity
               style={[styles.button, styles.cancelButton]}
               onPress={onCancel}
+              hitSlop={FOOTER_BUTTON_HIT_SLOP}
+              accessibilityRole="button"
             >
               <Text style={styles.buttonText}>キャンセル</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.button, styles.confirmButton]}
               onPress={onConfirm}
+              hitSlop={FOOTER_BUTTON_HIT_SLOP}
+              accessibilityRole="button"
             >
               <Text style={styles.buttonText}>終了する</Text>
             </TouchableOpacity>
@@ -166,6 +170,9 @@ export default function FinishGameModal({
     </Modal>
   );
 }
+
+// フッターのボタンは高さ約41ptのため、上下の hitSlop で44pt以上にする（Issue #121）
+const FOOTER_BUTTON_HIT_SLOP = { top: 4, bottom: 4 };
 
 const styles = StyleSheet.create({
   overlay: {
@@ -256,11 +263,13 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 9,
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   totalScore: {
     fontSize: 18,
     fontWeight: 'bold',
     marginLeft: 10,
+    fontVariant: ['tabular-nums'],
   },
   positive: {
     color: '#28a745',

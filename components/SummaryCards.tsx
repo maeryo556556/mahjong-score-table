@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     marginVertical: 6,
+    fontVariant: ['tabular-nums'],
   },
   positive: {
     color: '#28a745',
@@ -163,10 +164,12 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 10,
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   chipInfo: {
     fontSize: 11,
     color: '#6c757d',
     marginTop: 6,
+    fontVariant: ['tabular-nums'],
   },
 });
