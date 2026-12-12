@@ -273,15 +273,18 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 10,
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   pointText: {
     fontSize: 13,
     fontWeight: 'bold',
     color: '#333',
+    fontVariant: ['tabular-nums'],
   },
   chipValue: {
     fontSize: 13,
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   positive: {
     color: '#28a745',
