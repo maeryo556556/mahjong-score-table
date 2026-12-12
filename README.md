@@ -89,8 +89,14 @@ mahjong-score-table/
 │   ├── icon.png / splash.png / favicon.png  # アプリアセット
 │   ├── iphone/                 # iPhone用プロモーション画像（1242×2688）
 │   │   └── promo_1〜6_*.png
-│   └── ipad/                   # iPad用プロモーション画像（2048×2732）
-│       └── promo_1〜6_*.png
+│   ├── ipad/                   # iPad用プロモーション画像（2048×2732）
+│   │   └── promo_1〜6_*.png
+│   └── android/                # Google Play 用素材（フィーチャーグラフィック 1024×500・アイコン 512×512）
+├── docs/
+│   ├── feature-definition.md   # 機能定義書
+│   └── store/                  # ストア掲載の文案・申告の案・提出前チェックリスト（Issue #123）
+├── scripts/
+│   └── check_store_metadata.py # ストア掲載文の文字数チェック
 ├── package.json
 ├── app.json
 └── tsconfig.json
