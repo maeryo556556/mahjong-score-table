@@ -47,6 +47,7 @@ import type { ShareGameData } from '../utils';
 import { buildSessionUrl, buildJoinedSession, describeLiveViewer } from '../liveSession';
 import type { LiveViewerStatus } from '../liveSession';
 import { getLiveSessionService } from '../firebase';
+import { triggerHaptic } from '../haptics';
 import DrumRollInput from '../components/DrumRollInput';
 import HistoryTable from '../components/HistoryTable';
 import SummaryCards from '../components/SummaryCards';
@@ -339,11 +340,13 @@ export default function GameScreen({
           // 無視
         }
       }
+      triggerHaptic('success');
       Alert.alert('完了', '対局を履歴に保存しました', [
         { text: '閲覧する', onPress: () => onSavedLiveGame?.(newGameId) },
         { text: 'OK' },
       ]);
     } catch (e: unknown) {
+      triggerHaptic('error');
       Alert.alert('エラー', e instanceof Error ? e.message : '保存に失敗しました');
     }
   };
@@ -388,6 +391,7 @@ export default function GameScreen({
   const handleRecordScore = () => {
     // 全員0点チェック
     if (scoreValues.every(v => v === 0)) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', '全員0点では記録できません。ポイントを設定してください');
       return;
     }
@@ -395,6 +399,7 @@ export default function GameScreen({
     // 合計0チェック
     const total = scoreValues.reduce((sum, v) => sum + v, 0);
     if (total !== 0) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', `ポイントの合計が${total > 0 ? '+' : ''}${total}になっています。\n合計が±0になるように調整してください`);
       return;
     }
@@ -426,12 +431,14 @@ export default function GameScreen({
     setScoreValues(new Array(players.length).fill(0));
     refreshHistory();
     pushLiveUpdate();
+    triggerHaptic('success');
     Alert.alert('完了', `第${currentHanchan}半荘のスコアを記録しました`);
   };
 
   const handleRecordChip = () => {
     // 全員0チェック
     if (chipValues.every(v => v === 0)) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', 'チップ移動がありません。少なくとも1人のチップポイントを設定してください');
       return;
     }
@@ -439,6 +446,7 @@ export default function GameScreen({
     // 合計0チェック
     const total = chipValues.reduce((sum, v) => sum + v, 0);
     if (total !== 0) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', `チップの合計が${total > 0 ? '+' : ''}${total}になっています。\nチップの合計は±0になるように調整してください`);
       return;
     }
@@ -452,6 +460,7 @@ export default function GameScreen({
     setChipValues(new Array(players.length).fill(0));
     refreshHistory();
     pushLiveUpdate();
+    triggerHaptic('success');
     Alert.alert('完了', 'チップ移動を記録しました');
   };
 
@@ -470,6 +479,7 @@ export default function GameScreen({
             setCurrentHanchan(nextHanchan);
             refreshHistory();
             pushLiveUpdate();
+            triggerHaptic('warning');
           },
         },
       ]
@@ -489,6 +499,7 @@ export default function GameScreen({
             chipIds.forEach(id => deleteChip(id));
             refreshHistory();
             pushLiveUpdate();
+            triggerHaptic('warning');
           },
         },
       ]
@@ -614,6 +625,7 @@ export default function GameScreen({
       finishGame(gameId);
     }
     setShowFinishModal(false);
+    triggerHaptic('success');
     onFinish();
   };
 
@@ -825,7 +837,10 @@ export default function GameScreen({
                 <View style={styles.buttonRow}>
                   <TouchableOpacity
                     style={[styles.recordButton, styles.resetButton, { flex: 1 }]}
-                    onPress={() => setScoreValues(new Array(players.length).fill(0))}
+                    onPress={() => {
+                      setScoreValues(new Array(players.length).fill(0));
+                      triggerHaptic('light');
+                    }}
                   >
                     <Text style={styles.resetButtonText}>リセット</Text>
                   </TouchableOpacity>
@@ -864,7 +879,10 @@ export default function GameScreen({
                 <View style={styles.buttonRow}>
                   <TouchableOpacity
                     style={[styles.recordButton, styles.resetButton, { flex: 1 }]}
-                    onPress={() => setChipValues(new Array(players.length).fill(0))}
+                    onPress={() => {
+                      setChipValues(new Array(players.length).fill(0));
+                      triggerHaptic('light');
+                    }}
                   >
                     <Text style={styles.resetButtonText}>リセット</Text>
                   </TouchableOpacity>
