@@ -8,6 +8,10 @@ Generates:
   - ipad/promo_1_setup.png ... promo_8_live_viewer.png (8 iPad App Store images, 2048x2732)
   - guide/guide_1_setup.png ... guide_7_share.png (使い方ガイドの画像, 4:3, Issue #72)
     掲載画像と同じ画面モックアップから、各ページで説明する部分を切り出したもの
+  - android/feature_graphic.png (Google Play のフィーチャーグラフィック, 1024x500, Issue #123)
+  - android/play_icon_512.png (Google Play の高解像度アイコン, 512x512, Issue #123)
+  - android/phone/*.png (Google Play のスクリーンショット, 1080x1920, Issue #123)
+    実機で撮った画面（android/captures/*.png）に見出しを付けたもの。撮影画像が無ければ作らない
 
 App Store 掲載画像はデザイン画像（モックアップ）で作る（Issue #70）。
   - 手書き風アイコンとタイトルロゴは scripts/render_sketch_icons.js がアプリのコンポーネント
@@ -20,6 +24,7 @@ Usage:
   python3 generate_assets.py --promos-only # 掲載画像と使い方ガイドの画像だけ生成
   python3 generate_assets.py --guide-only  # 使い方ガイドの画像だけ生成
   python3 generate_assets.py --icons-only  # アプリのアイコン（icon / adaptive-icon / splash / favicon）だけ生成
+  python3 generate_assets.py --play-only   # Google Play 用の素材（フィーチャーグラフィック・スクリーンショット）だけ生成
 """
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -1704,6 +1709,149 @@ def generate_guide_images(output_dir, config=IPHONE):
 
 
 # ══════════════════════════════════════════════
+# Google Play 掲載素材  Issue #123
+# ══════════════════════════════════════════════
+#
+# フィーチャーグラフィック（1024×500）はアプリアイコンと同じ紺のグラデーション＋手書き風の絵柄・タイトルロゴで作る。
+# Google Play は端末や表示位置によって端を切って表示することがあるため、文字とアイコンは
+# 上下左右に FEATURE_SAFE_MARGIN 以上の余白を残した内側に収める。
+#
+# Android のスクリーンショットは画面のモックアップを作らない（iPhone の枠・ステータスバーの画像を
+# Android の画面として出さない）。実機で撮った画面（assets/android/captures/）があれば、
+# キャプションを付けて 1080×1920 に整える。撮影する画面は docs/store/android-screenshots.md を参照。
+
+FEATURE_W, FEATURE_H = 1024, 500
+FEATURE_SAFE_MARGIN = 56
+
+# (撮影した画面のファイル名, 見出し, 補足ラベル, ステッカー) 。順番が掲載順。docs/store/android-screenshots.md と対応
+ANDROID_SCREENSHOTS = [
+    ('01_score.png', '麻雀の点数を\nタップで記録', '合計±0をチェックして順位を自動判定', 'pencil'),
+    ('02_summary.png', '順位も総合スコアも\nひと目でわかる', '半荘ごとの記録と順位回数を集計', 'medal1'),
+    ('03_live_share.png', '6桁のコードで\nみんなで見られる', '進行中の対局をリアルタイム共有', 'broadcast'),
+    ('04_live_viewer.png', '同じ卓のスマホに\nスコアが届く', '参加する側は閲覧専用で自動反映', 'broadcast_dark'),
+    ('05_chip.png', 'チップも\nまとめて記録', '総合スコアに自動で反映', 'celebrate_chip'),
+    ('06_past_games.png', '終わった対局も\nあとから見返せる', 'お気に入り登録・最大100件保存', 'star_on'),
+    ('07_setup.png', '3人麻雀にも\n4人麻雀にも対応', '名前を入れてすぐに開始', 'tile'),
+]
+ANDROID_SHOT_W, ANDROID_SHOT_H = 1080, 1920
+
+
+def _feature_pill(img, x, y, label, size):
+    """白い角丸のラベル。右端の x を返す。"""
+    draw = ImageDraw.Draw(img)
+    f = pfont('caption', size)
+    tw = draw.textlength(label, font=f)
+    h = int(size * 1.7)
+    w = int(tw + size * 1.3)
+    draw.rounded_rectangle((x, y, x + w, y + h), radius=h // 2, fill=(255, 255, 255))
+    draw.text((x + w / 2, y + h / 2), label, font=f, fill=BG_DARK, anchor='mm')
+    return x + w
+
+
+def generate_feature_graphic(output_path):
+    """Google Play のフィーチャーグラフィック（1024×500・アルファなしの PNG）。"""
+    W, H, M = FEATURE_W, FEATURE_H, FEATURE_SAFE_MARGIN
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 255))
+    draw_gradient_bg(img, BG_DARK, BG_MED)
+    # アイコンと同じ、うっすらした斜めのハッチング
+    hatch = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hatch)
+    for k in range(-H, W, 22):
+        hd.line([(k, H), (k + H, 0)], fill=(255, 255, 255, 10), width=3)
+    img.alpha_composite(hatch)
+    d = ImageDraw.Draw(img)
+    for x, y, r in ((W * 0.40, H * 0.16, 10), (W * 0.93, H * 0.22, 14), (W * 0.95, H * 0.80, 9), (W * 0.06, H * 0.12, 8)):
+        _sparkle(d, x, y, r, fill=(255, 255, 255, 170))
+
+    # 左: アプリアイコン（角丸 + 影）
+    icon_px = H - 2 * M - 60
+    icon_bg, mask = _icon_background(icon_px)
+    icon_layer = Image.new('RGBA', (icon_px, icon_px), (0, 0, 0, 0))
+    icon_layer.paste(_art('appicon', icon_px), (0, 0), mask)
+    icon_bg.alpha_composite(icon_layer)
+    ix, iy = M + 20, (H - icon_px) // 2
+    shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle((ix, iy + 10, ix + icon_px, iy + icon_px + 10),
+                                             radius=int(icon_px * 0.18), fill=(0, 0, 0, 110))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)))
+    outline = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(outline).rounded_rectangle((ix - 4, iy - 4, ix + icon_px + 4, iy + icon_px + 4),
+                                              radius=int(icon_px * 0.18) + 4, fill=(255, 255, 255, 230))
+    img.alpha_composite(outline)
+    img.alpha_composite(icon_bg, dest=(ix, iy))
+
+    # 右: タイトルロゴ + 説明 + ラベル
+    left = ix + icon_px + 48
+    right = W - M
+    col_w = right - left
+    logo = ICONS['logo']
+    logo_w = col_w
+    logo_h = int(logo_w * logo.height / logo.width)
+    logo_img = logo.resize((logo_w, logo_h), Image.LANCZOS)
+    tagline = '点数・チップを記録して自動集計'
+    draw = ImageDraw.Draw(img)
+    tf = fit_font(draw, tagline, 'caption', 44, col_w)
+    pill_size = 26
+    pill_h = int(pill_size * 1.7)
+    gap1, gap2 = 18, 22
+    block_h = logo_h + gap1 + tf.size + gap2 + pill_h
+    y = (H - block_h) // 2
+    img.alpha_composite(logo_img, dest=(left, y))
+    y += logo_h + gap1
+    draw = ImageDraw.Draw(img)
+    draw.text((left, y), tagline, font=tf, fill=WHITE, anchor='la')
+    y += tf.size + gap2
+    x = left
+    for label in ('3人・4人麻雀', 'リアルタイム共有'):
+        x = _feature_pill(img, x, y, label, pill_size) + 14
+    assert x - 14 <= right and y + pill_h <= H - M, '文字が安全領域からはみ出しています'
+
+    out = img.convert('RGB')
+    assert out.size == (W, H)
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    out.save(output_path, 'PNG', optimize=True)
+    print(f"Generated: {output_path} ({W}x{H}, {os.path.getsize(output_path)} bytes)")
+
+
+def generate_play_icon(output_path, size=512):
+    """Google Play の高解像度アイコン（512×512）。角丸と影は Play 側で付くため、角を切らない正方形で作る。"""
+    img = Image.new('RGBA', (size, size), (0, 0, 0, 255))
+    draw_gradient_bg(img, BG_DARK, BG_MED)
+    hatch = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hatch)
+    for k in range(-size, size, max(6, size // 40)):
+        hd.line([(k, size), (k + size, 0)], fill=(255, 255, 255, 10), width=max(1, size // 300))
+    img.alpha_composite(hatch)
+    img.alpha_composite(_art('appicon', size))
+    out = img.convert('RGB')
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    out.save(output_path, 'PNG', optimize=True)
+    print(f"Generated: {output_path} ({size}x{size}, {os.path.getsize(output_path)} bytes)")
+
+
+def compose_android_screenshots(captures_dir, output_dir):
+    """実機で撮った Android の画面に見出しを付けて 1080×1920 に整える。撮影画像が無い画面は飛ばす。"""
+    os.makedirs(output_dir, exist_ok=True)
+    # 端末の枠は描かず、撮影した画面をそのまま角丸で貼る（iPhone の枠を使わない）
+    config = DeviceConfig(ANDROID_SHOT_W, ANDROID_SHOT_H, ANDROID_SHOT_W, ANDROID_SHOT_H, 1)
+    made = 0
+    for index, (name, headline, subtitle, sticker) in enumerate(ANDROID_SCREENSHOTS):
+        src = os.path.join(captures_dir, name)
+        if not os.path.exists(src):
+            print(f"[skip] 実機の撮影画像がありません: {src}")
+            continue
+        shot = Image.open(src).convert('RGB')
+        config.screen_w, config.screen_h = shot.size
+        frame = create_promo_frame(shot, headline, subtitle, sticker, index % len(PROMO_THEMES), config)
+        assert frame.size == (ANDROID_SHOT_W, ANDROID_SHOT_H)
+        out = os.path.join(output_dir, name)
+        frame.save(out, 'PNG', optimize=True)
+        print(f"Generated: {out} ({frame.size[0]}x{frame.size[1]})")
+        made += 1
+    return made
+
+
+# ══════════════════════════════════════════════
 # Main
 # ══════════════════════════════════════════════
 
@@ -1734,9 +1882,22 @@ if __name__ == '__main__':
                         help='使い方ガイドの画像（assets/guide）だけを生成する')
     parser.add_argument('--icons-only', action='store_true',
                         help='アプリのアイコン（icon / adaptive-icon / splash / favicon）だけを生成する')
+    parser.add_argument('--play-only', action='store_true',
+                        help='Google Play 用の素材（フィーチャーグラフィック・高解像度アイコンと、実機の撮影画像があればスクリーンショット）だけを生成する')
     args = parser.parse_args()
 
     assets_dir = os.path.join(ROOT_DIR, 'assets')
+    android_dir = os.path.join(assets_dir, 'android')
+
+    def generate_play_assets():
+        generate_feature_graphic(os.path.join(android_dir, 'feature_graphic.png'))
+        generate_play_icon(os.path.join(android_dir, 'play_icon_512.png'))
+        compose_android_screenshots(os.path.join(android_dir, 'captures'), os.path.join(android_dir, 'phone'))
+
+    if args.play_only:
+        prepare_promo_resources()
+        generate_play_assets()
+        raise SystemExit(0)
 
     if args.guide_only:
         prepare_promo_resources()
@@ -1762,5 +1923,8 @@ if __name__ == '__main__':
 
     # 使い方ガイドの画像（4:3）
     generate_guide_images(os.path.join(assets_dir, 'guide'), IPHONE)
+
+    # Google Play 用の素材（Issue #123）
+    generate_play_assets()
 
     print("\nAll assets generated successfully!")
