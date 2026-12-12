@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { makeStyles } from '../theme';
 
 interface DrumRollInputProps {
   label: string;
@@ -16,6 +17,7 @@ export default function DrumRollInput({
   min = -200,
   max = 200,
 }: DrumRollInputProps) {
+  const styles = useStyles();
   const handleChange = (delta: number) => {
     const newValue = Math.max(min, Math.min(max, value + delta));
     onChange(newValue);
@@ -66,7 +68,7 @@ export default function DrumRollInput({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   container: {
     width: '48%',
     marginBottom: 8,
@@ -74,7 +76,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#333',
+    color: c.text,
     marginBottom: 6,
   },
   drumRoll: {
@@ -86,9 +88,9 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    backgroundColor: '#e9ecef',
+    backgroundColor: c.surfaceControl,
     borderWidth: 1,
-    borderColor: '#adb5bd',
+    borderColor: c.borderStrong,
     borderRadius: 4,
     paddingVertical: 6,
     alignItems: 'center',
@@ -96,13 +98,13 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#495057',
+    color: c.controlText,
   },
   display: {
     borderWidth: 2,
-    borderColor: '#2a5298',
+    borderColor: c.accentLine,
     borderRadius: 6,
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -111,12 +113,12 @@ const styles = StyleSheet.create({
   displayText: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
   },
   positive: {
-    color: '#28a745',
+    color: c.scorePositive,
   },
   negative: {
-    color: '#dc3545',
+    color: c.scoreNegative,
   },
-});
+}));

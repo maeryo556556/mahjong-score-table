@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
+import { makeStyles, rankBadgeColor, useThemeColors } from '../theme';
 
 interface SummaryCardsProps {
   players: string[];
@@ -14,6 +15,8 @@ export default function SummaryCards({
   chipHistory,
   playerCount,
 }: SummaryCardsProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   const getSummary = (player: string) => {
     const scores = scoreHistory.filter(s => s.player_name === player);
     const scoreTotal = scores.reduce((sum, s) => sum + s.point, 0);
@@ -34,15 +37,6 @@ export default function SummaryCards({
       chipTotal,
       rankCounts,
     };
-  };
-
-  const getRankBadgeColor = (rank: number) => {
-    switch (rank) {
-      case 1: return '#FFD700';
-      case 2: return '#C0C0C0';
-      case 3: return '#CD7F32';
-      default: return '#95a5a6';
-    }
   };
 
   return (
@@ -71,7 +65,7 @@ export default function SummaryCards({
                       key={r}
                       style={[
                         styles.rankBadge,
-                        { backgroundColor: getRankBadgeColor(r) },
+                        { backgroundColor: rankBadgeColor(colors, r) },
                       ]}
                     >
                       <Text style={styles.rankBadgeText}>
@@ -94,13 +88,13 @@ export default function SummaryCards({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -109,10 +103,10 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
     marginBottom: 12,
     borderBottomWidth: 2,
-    borderBottomColor: '#2a5298',
+    borderBottomColor: c.accentLine,
     paddingBottom: 6,
   },
   grid: {
@@ -122,16 +116,16 @@ const styles = StyleSheet.create({
   },
   summaryCard: {
     width: '48%',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: c.surfaceMuted,
     borderRadius: 8,
     padding: 12,
     borderWidth: 2,
-    borderColor: '#dee2e6',
+    borderColor: c.border,
   },
   playerName: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
+    color: c.text,
     marginBottom: 6,
   },
   total: {
@@ -140,13 +134,13 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   positive: {
-    color: '#28a745',
+    color: c.scorePositive,
   },
   negative: {
-    color: '#dc3545',
+    color: c.scoreNegative,
   },
   neutral: {
-    color: '#6c757d',
+    color: c.scoreNeutral,
   },
   rankBadges: {
     flexDirection: 'row',
@@ -160,13 +154,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   rankBadgeText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 10,
     fontWeight: 'bold',
   },
   chipInfo: {
     fontSize: 11,
-    color: '#6c757d',
+    color: c.textMuted,
     marginTop: 6,
   },
-});
+}));

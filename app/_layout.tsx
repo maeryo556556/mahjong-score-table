@@ -3,10 +3,13 @@ import { View } from 'react-native';
 import { Slot, router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { useThemeColors } from '../theme';
 import { initDatabase } from '../database';
 import { parseSessionUrl } from '../liveSession';
 
 export default function RootLayout() {
+  const colors = useThemeColors();
   const [dbReady] = useState(() => {
     initDatabase();
     return true;
@@ -40,6 +43,8 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      {/* 全画面とも濃い背景（グラデーション）なので白文字。閲覧モードの黄色背景では GameScreen が上書きする（Issue #120） */}
+      <StatusBar style={colors.statusBar} />
       <Slot />
     </SafeAreaProvider>
   );

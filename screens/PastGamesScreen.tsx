@@ -3,12 +3,12 @@ import {
   View,
   Text,
   TouchableOpacity,
-  StyleSheet,
   ScrollView,
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { makeStyles, useThemeColors } from '../theme';
 import {
   getFinishedGames,
   getUnfinishedGames,
@@ -72,6 +72,8 @@ const loadGames = () => {
 };
 
 export default function PastGamesScreen({ onSelectGame, onBack, onResumeLiveGame, onJoinLiveSession }: PastGamesScreenProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   const [{ liveHostGames, finishedGames, joinedSessions }, setGames] = useState(loadGames);
   const games = [...liveHostGames, ...finishedGames];
   const liveHostIds = new Set(liveHostGames.map(g => g.id));
@@ -183,7 +185,7 @@ export default function PastGamesScreen({ onSelectGame, onBack, onResumeLiveGame
   };
 
   return (
-    <LinearGradient colors={['#1e3c72', '#2a5298']} style={styles.gradient}>
+    <LinearGradient colors={colors.backgroundGradient} style={styles.gradient}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
@@ -391,6 +393,7 @@ export default function PastGamesScreen({ onSelectGame, onBack, onResumeLiveGame
 
 // 麻雀タイプの表示（手書き風アイコン＋人数: Issue #62）
 function GameTypeLabel({ playerCount }: { playerCount: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.gameTypeLabel}>
       {playerCount === 3 ? <TileFanIcon size={16} /> : <TileIcon size={16} />}
@@ -399,7 +402,7 @@ function GameTypeLabel({ playerCount }: { playerCount: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   gradient: {
     flex: 1,
   },
@@ -416,18 +419,18 @@ const styles = StyleSheet.create({
   backButton: {
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: c.onBackgroundButton,
     borderRadius: 6,
   },
   backButtonText: {
-    color: '#fff',
+    color: c.onBackground,
     fontWeight: 'bold',
     fontSize: 14,
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#fff',
+    color: c.onBackground,
   },
   headerSpacer: {
     width: 70,
@@ -436,19 +439,19 @@ const styles = StyleSheet.create({
     minWidth: 70,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: c.onBackgroundButton,
     borderRadius: 6,
     alignItems: 'center',
   },
   selectButtonText: {
-    color: '#fff',
+    color: c.onBackground,
     fontWeight: 'bold',
     fontSize: 14,
   },
   // 枠線の太さは gameCard で常に確保しているので、選択時は色だけを変える（Issue #90）
   gameCardSelected: {
-    borderColor: '#dc3545',
-    backgroundColor: '#fff5f5',
+    borderColor: c.danger,
+    backgroundColor: c.selectedSurface,
   },
   gameCardDisabled: {
     opacity: 0.5,
@@ -464,20 +467,20 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#adb5bd',
-    backgroundColor: '#fff',
+    borderColor: c.borderStrong,
+    backgroundColor: c.surface,
     justifyContent: 'center',
     alignItems: 'center',
   },
   checkboxChecked: {
-    borderColor: '#dc3545',
-    backgroundColor: '#dc3545',
+    borderColor: c.danger,
+    backgroundColor: c.danger,
   },
   checkboxDisabled: {
-    backgroundColor: '#e9ecef',
+    backgroundColor: c.surfaceControl,
   },
   checkboxMark: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 14,
     fontWeight: 'bold',
     lineHeight: 16,
@@ -488,32 +491,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 8,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    backgroundColor: c.bottomBar,
   },
   selectAllButton: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
   },
   selectAllButtonText: {
-    color: '#1e3c72',
+    color: c.textHeading,
     fontSize: 16,
     fontWeight: 'bold',
   },
   bulkDeleteButton: {
     flex: 1,
-    backgroundColor: '#dc3545',
+    backgroundColor: c.danger,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
   },
   bulkDeleteButtonDisabled: {
-    backgroundColor: 'rgba(220,53,69,0.45)',
+    backgroundColor: c.dangerDisabled,
   },
   bulkDeleteButtonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -523,14 +526,14 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   emptyCard: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 40,
     alignItems: 'center',
   },
   emptyText: {
     fontSize: 14,
-    color: '#6c757d',
+    color: c.textMuted,
   },
   // 参加中の対局カードはラッパーを持たないので、カード自身に間隔を付ける
   joinedCard: {
@@ -552,24 +555,24 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   undeletableBadge: {
-    backgroundColor: '#1e3c72',
+    backgroundColor: c.emphasisBand,
     paddingVertical: 8,
     alignItems: 'center',
   },
   undeletableBadgeText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#fff',
+    color: c.onFilled,
   },
   // 枠線は常に2px（透明）確保し、選択モードの出入りや選択・解除でカードの大きさと中身の位置が変わらないようにする（Issue #90）。
   // チェックボックスは角に重ねるので、左側に専用の余白は設けない（Issue #96）
   gameCard: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     borderWidth: 2,
     borderColor: 'transparent',
     padding: 16,
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -581,7 +584,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: c.divider,
     paddingBottom: 8,
   },
   gameDateRow: {
@@ -592,39 +595,39 @@ const styles = StyleSheet.create({
   gameDate: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
   },
   gameCardLive: {
-    backgroundColor: '#fff8e1',
-    borderColor: '#f9a825',
+    backgroundColor: c.liveSurface,
+    borderColor: c.liveAccent,
   },
   liveBadge: {
-    backgroundColor: '#f9a825',
+    backgroundColor: c.liveAccent,
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
   liveBadgeText: {
     fontSize: 11,
-    color: '#3e2723',
+    color: c.onLiveAccent,
     fontWeight: 'bold',
   },
   importedBadge: {
-    backgroundColor: '#e8f4fd',
+    backgroundColor: c.infoSurface,
     borderWidth: 1,
-    borderColor: '#90caf9',
+    borderColor: c.infoBadgeBorder,
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
   importedBadgeText: {
     fontSize: 11,
-    color: '#1565c0',
+    color: c.infoBadgeText,
     fontWeight: 'bold',
   },
   gameType: {
     fontSize: 13,
-    color: '#6c757d',
+    color: c.textMuted,
   },
   gameTypeRow: {
     flexDirection: 'row',
@@ -645,7 +648,7 @@ const styles = StyleSheet.create({
   },
   limitNote: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.85)',
+    color: c.onBackgroundMuted,
     marginBottom: 12,
     lineHeight: 18,
   },
@@ -656,7 +659,7 @@ const styles = StyleSheet.create({
   },
   playerList: {
     fontSize: 14,
-    color: '#333',
+    color: c.text,
     flex: 1,
   },
   finalScoreList: {
@@ -670,25 +673,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   finalScoreName: {
-    color: '#333',
+    color: c.text,
   },
   finalScoreValue: {
     fontWeight: 'bold',
   },
   // 色はゲーム画面の総合スコア（SummaryCards）に合わせる
   scorePositive: {
-    color: '#28a745',
+    color: c.scorePositive,
   },
   scoreNegative: {
-    color: '#dc3545',
+    color: c.scoreNegative,
   },
   scoreNeutral: {
-    color: '#6c757d',
+    color: c.scoreNeutral,
   },
   hanchanInfo: {
     fontSize: 13,
-    color: '#6c757d',
+    color: c.textMuted,
     fontWeight: 'bold',
     marginLeft: 8,
   },
-});
+}));

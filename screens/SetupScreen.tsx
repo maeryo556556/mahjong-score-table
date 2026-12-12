@@ -17,6 +17,7 @@ import {
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { makeStyles, useThemeColors } from '../theme';
 import {
   createGame,
   getFinishedGames,
@@ -59,6 +60,16 @@ const GUIDE_THEMES = [
   { accent: '#f57f17', soft: '#fffde7' },
   { accent: '#7c4dff', soft: '#ede7f6' },
 ];
+// 使い方ガイドの枠・ボタンなどの色。ガイドは画像（明るい画面イメージ）と淡い背景色で描くイラスト扱いのため、
+// ダークモードでもライトと同じ固定色で表示する（Issue #120）
+const GUIDE_CHROME = {
+  card: '#fff',
+  onAccent: '#fff',
+  closeText: '#888',
+  disabledText: '#ccc',
+  dot: '#ddd',
+  pageText: '#999',
+};
 
 interface SetupScreenProps {
   onStartGame: (gameId: number) => void;
@@ -76,6 +87,8 @@ export default function SetupScreen({
   onJoinLiveSession,
   onOpenImportedGame,
 }: SetupScreenProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   const [playerCount, setPlayerCount] = useState(4);
   const [playerNames, setPlayerNames] = useState(['', '', '', '']);
   const [hasPastGames, setHasPastGames] = useState(false);
@@ -294,7 +307,7 @@ export default function SetupScreen({
   };
 
   return (
-    <LinearGradient colors={['#1e3c72', '#2a5298']} style={styles.gradient}>
+    <LinearGradient colors={colors.backgroundGradient} style={styles.gradient}>
       <SafeAreaView style={styles.container}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.header}>
@@ -381,6 +394,7 @@ export default function SetupScreen({
                       setPlayerNames(newNames);
                     }}
                     placeholder="名前を入力"
+                    placeholderTextColor={colors.inputPlaceholder}
                   />
                 </View>
               ))}
@@ -542,7 +556,7 @@ export default function SetupScreen({
                 </View>
                 {guideIndex < guideSlides.length - 1 ? (
                   <TouchableOpacity
-                    style={[styles.guideNavButton, styles.guideNavNext, { backgroundColor: guideTheme(guideIndex).accent }]}
+                    style={[styles.guideNavButton, { backgroundColor: guideTheme(guideIndex).accent }]}
                     onPress={() => goToGuidePage(guideIndex + 1)}
                     accessibilityRole="button"
                     accessibilityLabel="次のページ"
@@ -551,7 +565,7 @@ export default function SetupScreen({
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
-                    style={[styles.guideNavButton, styles.guideNavNext, { backgroundColor: guideTheme(guideIndex).accent }]}
+                    style={[styles.guideNavButton, { backgroundColor: guideTheme(guideIndex).accent }]}
                     onPress={() => setShowGuide(false)}
                     accessibilityRole="button"
                   >
@@ -567,7 +581,7 @@ export default function SetupScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   gradient: {
     flex: 1,
   },
@@ -589,28 +603,28 @@ const styles = StyleSheet.create({
     width: 40,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: c.onBackgroundButton,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
   },
   helpButtonText: {
-    color: '#fff',
+    color: c.onBackground,
     fontSize: 18,
     fontWeight: 'bold',
     lineHeight: 20,
   },
   helpButtonLabel: {
-    color: '#fff',
+    color: c.onBackground,
     fontSize: 9,
     fontWeight: 'bold',
     marginTop: 1,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 20,
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
   },
@@ -622,10 +636,10 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
     marginBottom: 16,
     borderBottomWidth: 2,
-    borderBottomColor: '#2a5298',
+    borderBottomColor: c.accentLine,
     paddingBottom: 8,
   },
   typeSelection: {
@@ -634,12 +648,12 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
     marginBottom: 8,
   },
   hintText: {
     fontSize: 11,
-    color: '#999',
+    color: c.textHint,
     marginBottom: 6,
   },
   typeButtons: {
@@ -648,16 +662,16 @@ const styles = StyleSheet.create({
   },
   typeButton: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderWidth: 2,
-    borderColor: '#dee2e6',
+    borderColor: c.border,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
   },
   typeButtonActive: {
-    backgroundColor: '#2a5298',
-    borderColor: '#2a5298',
+    backgroundColor: c.primary,
+    borderColor: c.primary,
   },
   typeButtonIcon: {
     marginBottom: 8,
@@ -665,10 +679,10 @@ const styles = StyleSheet.create({
   typeButtonText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#6c757d',
+    color: c.textMuted,
   },
   typeButtonTextActive: {
-    color: '#fff',
+    color: c.onFilled,
   },
   playerInputs: {
     flexDirection: 'row',
@@ -681,24 +695,25 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 12,
-    color: '#555',
+    color: c.textLabel,
     marginBottom: 4,
     fontWeight: 'bold',
   },
   input: {
     borderWidth: 2,
-    borderColor: '#ddd',
+    borderColor: c.inputBorder,
     borderRadius: 6,
     padding: 10,
     fontSize: 16,
+    color: c.inputText,
   },
   suspendedGameCard: {
-    backgroundColor: '#e8f4fd',
+    backgroundColor: c.infoSurface,
     borderRadius: 8,
     padding: 12,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#b3d9f2',
+    borderColor: c.infoSurfaceBorder,
   },
   suspendedGameHeader: {
     flexDirection: 'row',
@@ -709,15 +724,15 @@ const styles = StyleSheet.create({
   suspendedGameDate: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
   },
   suspendedGameType: {
     fontSize: 12,
-    color: '#6c757d',
+    color: c.textMuted,
   },
   suspendedGamePlayers: {
     fontSize: 13,
-    color: '#333',
+    color: c.text,
     marginBottom: 6,
   },
   suspendedGameFooter: {
@@ -727,15 +742,15 @@ const styles = StyleSheet.create({
   },
   suspendedGameHanchan: {
     fontSize: 12,
-    color: '#6c757d',
+    color: c.textMuted,
   },
   resumeText: {
     fontSize: 12,
-    color: '#2a5298',
+    color: c.textAccent,
     fontWeight: 'bold',
   },
   startButton: {
-    backgroundColor: '#2a5298',
+    backgroundColor: c.primary,
     borderRadius: 6,
     padding: 14,
     alignItems: 'center',
@@ -744,15 +759,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   secondaryButton: {
-    backgroundColor: '#6c757d',
+    backgroundColor: c.secondary,
   },
   startButtonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 16,
     fontWeight: 'bold',
   },
   importButton: {
-    backgroundColor: '#17a2b8',
+    backgroundColor: c.info,
   },
   historyButtons: {
     marginTop: 16,
@@ -760,18 +775,18 @@ const styles = StyleSheet.create({
   gameCountText: {
     marginTop: 10,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.85)',
+    color: c.onBackgroundMuted,
     textAlign: 'center',
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: c.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
   importModalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 16,
     padding: 24,
     width: '100%',
@@ -779,13 +794,13 @@ const styles = StyleSheet.create({
   importModalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
     textAlign: 'center',
     marginBottom: 8,
   },
   importModalDescription: {
     fontSize: 13,
-    color: '#666',
+    color: c.textSecondary,
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -799,20 +814,20 @@ const styles = StyleSheet.create({
     width: 42,
     height: 54,
     borderWidth: 2,
-    borderColor: '#ddd',
+    borderColor: c.inputBorder,
     borderRadius: 8,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: c.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
   codeBoxActive: {
-    borderColor: '#17a2b8',
-    backgroundColor: '#fff',
+    borderColor: c.info,
+    backgroundColor: c.surface,
   },
   codeBoxText: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
     fontFamily: 'monospace',
   },
   // 枠の上に重ねた透明な入力欄（タップでキーボードを開く）
@@ -833,29 +848,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   importModalSubmitButton: {
-    backgroundColor: '#17a2b8',
+    backgroundColor: c.info,
   },
   importModalSubmitButtonDisabled: {
     opacity: 0.5,
   },
   importModalButtonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 16,
     fontWeight: 'bold',
   },
   importModalCancelButton: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: c.neutralButton,
   },
   importModalCancelText: {
-    color: '#666',
+    color: c.textSecondary,
     fontSize: 16,
     fontWeight: 'bold',
   },
   guideModalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: GUIDE_CHROME.card,
     borderRadius: 22,
     borderWidth: GUIDE_BORDER_WIDTH,
-    borderColor: '#fff',
+    borderColor: GUIDE_CHROME.card,
     paddingTop: 16,
     paddingBottom: 14,
     overflow: 'hidden',
@@ -867,7 +882,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#fff',
+    backgroundColor: GUIDE_CHROME.card,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
@@ -875,7 +890,7 @@ const styles = StyleSheet.create({
   guideCloseText: {
     fontSize: 18,
     lineHeight: 20,
-    color: '#888',
+    color: GUIDE_CHROME.closeText,
     fontWeight: 'bold',
   },
   guideSlide: {
@@ -891,7 +906,7 @@ const styles = StyleSheet.create({
   guideTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#fff',
+    color: GUIDE_CHROME.onAccent,
   },
   guideCaption: {
     fontSize: 17,
@@ -912,19 +927,15 @@ const styles = StyleSheet.create({
     minWidth: 64,
     alignItems: 'center',
   },
-  guideNavNext: {
-    backgroundColor: '#2a5298',
-  },
   guideNavText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#2a5298',
   },
   guideNavTextDisabled: {
-    color: '#ccc',
+    color: GUIDE_CHROME.disabledText,
   },
   guideNavNextText: {
-    color: '#fff',
+    color: GUIDE_CHROME.onAccent,
   },
   guideNavCloseText: {
     fontSize: 14,
@@ -942,17 +953,16 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#ddd',
+    backgroundColor: GUIDE_CHROME.dot,
   },
   guideDotActive: {
-    backgroundColor: '#2a5298',
     width: 18,
   },
   guidePageText: {
     fontSize: 11,
-    color: '#999',
+    color: GUIDE_CHROME.pageText,
   },
-});
+}));
 
 // ガイド内モックアップ用スタイル
 const g = StyleSheet.create({

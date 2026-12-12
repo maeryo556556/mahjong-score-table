@@ -19,6 +19,7 @@
 - 入力値のリセットボタン（スコア・チップ各エリア）
 - 入力中の値のプラス（緑）/マイナス（赤）色分け表示
 - 使い方ガイド（7枚スライド・画面モックアップ付き）
+- ダークモード対応（端末の外観設定に追従）
 
 ## 技術スタック
 
@@ -83,6 +84,9 @@ mahjong-score-table/
 │   ├── SummaryCards.tsx        # 総合スコア表示
 │   ├── HistoryTable.tsx        # 記録履歴テーブル
 │   └── FinishGameModal.tsx     # ゲーム終了モーダル
+├── theme/
+│   ├── colors.ts               # デザイントークン（ライト / ダークの色パレット）
+│   └── index.ts                # 外観設定への追従（useThemeColors / makeStyles）
 ├── App.tsx                     # レガシーエントリポイント
 ├── generate_assets.py          # アプリアイコン・プロモーション画像生成スクリプト
 ├── assets/

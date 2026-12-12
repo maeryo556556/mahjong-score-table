@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { makeStyles, rankBadgeColor, useThemeColors } from '../theme';
 import { CelebrateIcon } from './icons/HandDrawnIcons';
 
 interface HistoryTableProps {
@@ -19,6 +20,8 @@ export default function HistoryTable({
   onDeleteScore,
   onDeleteChip,
 }: HistoryTableProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   // スコアとチップを統合してタイムスタンプでソート
   const allRecords: Array<{
     type: 'score' | 'chip';
@@ -74,15 +77,6 @@ export default function HistoryTable({
 
   const editable = !!(onDeleteScore || onDeleteChip);
 
-  const getRankBadgeColor = (rank: number) => {
-    switch (rank) {
-      case 1: return '#FFD700';
-      case 2: return '#C0C0C0';
-      case 3: return '#CD7F32';
-      default: return '#95a5a6';
-    }
-  };
-
   const ScoreRow = editable ? TouchableOpacity : View;
   const ChipRow = editable ? TouchableOpacity : View;
 
@@ -118,7 +112,7 @@ export default function HistoryTable({
                       <View
                         style={[
                           styles.rankBadge,
-                          { backgroundColor: getRankBadgeColor(score.rank) },
+                          { backgroundColor: rankBadgeColor(colors, score.rank) },
                         ]}
                       >
                         <Text style={styles.rankBadgeText}>{score.rank}位</Text>
@@ -145,7 +139,7 @@ export default function HistoryTable({
             >
               <View style={styles.historyHeader}>
                 <View style={styles.chipTitleRow}>
-                  <CelebrateIcon size={16} color="#856404" />
+                  <CelebrateIcon size={16} color={colors.chipText} />
                   <Text style={[styles.hanchanText, styles.chipText]}>チップ</Text>
                 </View>
                 <Text style={[styles.timeText, styles.chipText]}>{formatted_time}</Text>
@@ -179,13 +173,13 @@ export default function HistoryTable({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -194,28 +188,28 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1e3c72',
+    color: c.textHeading,
     marginBottom: 4,
     borderBottomWidth: 2,
-    borderBottomColor: '#2a5298',
+    borderBottomColor: c.accentLine,
     paddingBottom: 6,
   },
   hintText: {
     fontSize: 11,
-    color: '#999',
+    color: c.textHint,
     marginBottom: 10,
   },
   historyRow: {
-    backgroundColor: '#f8f9fa',
+    backgroundColor: c.surfaceMuted,
     borderRadius: 8,
     padding: 10,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#dee2e6',
+    borderColor: c.border,
   },
   chipRow: {
-    backgroundColor: '#fff3cd',
-    borderColor: '#ffc107',
+    backgroundColor: c.chipRowSurface,
+    borderColor: c.chipRowBorder,
   },
   historyHeader: {
     flexDirection: 'row',
@@ -225,10 +219,10 @@ const styles = StyleSheet.create({
   hanchanText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
+    color: c.text,
   },
   chipText: {
-    color: '#856404',
+    color: c.chipText,
   },
   chipTitleRow: {
     flexDirection: 'row',
@@ -237,7 +231,7 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 11,
-    color: '#6c757d',
+    color: c.textMuted,
   },
   scoreGrid: {
     flexDirection: 'row',
@@ -260,7 +254,7 @@ const styles = StyleSheet.create({
   playerNameSmall: {
     fontSize: 11,
     fontWeight: 'bold',
-    color: '#555',
+    color: c.textLabel,
     marginBottom: 4,
   },
   rankBadge: {
@@ -270,26 +264,26 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   rankBadgeText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 10,
     fontWeight: 'bold',
   },
   pointText: {
     fontSize: 13,
     fontWeight: 'bold',
-    color: '#333',
+    color: c.text,
   },
   chipValue: {
     fontSize: 13,
     fontWeight: 'bold',
   },
   positive: {
-    color: '#28a745',
+    color: c.scorePositive,
   },
   negative: {
-    color: '#dc3545',
+    color: c.scoreNegative,
   },
   neutral: {
-    color: '#999',
+    color: c.scoreNeutralSubtle,
   },
-});
+}));

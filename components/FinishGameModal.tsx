@@ -4,9 +4,9 @@ import {
   Text,
   Modal,
   TouchableOpacity,
-  StyleSheet,
   ScrollView,
 } from 'react-native';
+import { makeStyles, rankBadgeColor, rankBorderColor, useThemeColors } from '../theme';
 import { GoalFlagIcon, MedalIcon } from './icons/HandDrawnIcons';
 
 interface FinishGameModalProps {
@@ -28,6 +28,8 @@ export default function FinishGameModal({
   onConfirm,
   onCancel,
 }: FinishGameModalProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   const getSummary = (player: string) => {
     const scores = scoreHistory.filter(s => s.player_name === player);
     const scoreTotal = scores.reduce((sum, s) => sum + s.point, 0);
@@ -56,24 +58,6 @@ export default function FinishGameModal({
   const renderMedal = (index: number) =>
     index < 3 ? <MedalIcon rank={(index + 1) as 1 | 2 | 3} size={18} /> : null;
 
-  const getBorderColor = (index: number) => {
-    switch (index) {
-      case 0: return '#ffc107';
-      case 1: return '#c0c0c0';
-      case 2: return '#cd7f32';
-      default: return '#dee2e6';
-    }
-  };
-
-  const getRankBadgeColor = (rank: number) => {
-    switch (rank) {
-      case 1: return '#FFD700';
-      case 2: return '#C0C0C0';
-      case 3: return '#CD7F32';
-      default: return '#95a5a6';
-    }
-  };
-
   return (
     <Modal
       visible={visible}
@@ -84,7 +68,7 @@ export default function FinishGameModal({
       <View style={styles.overlay}>
         <View style={styles.modal}>
           <View style={styles.header}>
-            <GoalFlagIcon size={40} style={styles.icon} />
+            <GoalFlagIcon size={40} color={colors.iconInk} fill={colors.iconInk} style={styles.icon} />
             <Text style={styles.title}>ゲーム終了</Text>
           </View>
 
@@ -100,7 +84,7 @@ export default function FinishGameModal({
                   key={summary.player}
                   style={[
                     styles.summaryRow,
-                    { borderLeftColor: getBorderColor(index) },
+                    { borderLeftColor: rankBorderColor(colors, index) },
                     index === 0 && styles.firstPlace,
                   ]}
                 >
@@ -119,7 +103,7 @@ export default function FinishGameModal({
                             key={r}
                             style={[
                               styles.rankBadge,
-                              { backgroundColor: getRankBadgeColor(r) },
+                              { backgroundColor: rankBadgeColor(colors, r) },
                             ]}
                           >
                             <Text style={styles.rankBadgeText}>
@@ -167,21 +151,21 @@ export default function FinishGameModal({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: c.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   modal: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     width: '100%',
     maxWidth: 450,
     maxHeight: '80%',
-    shadowColor: '#000',
+    shadowColor: c.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -192,7 +176,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 10,
     borderBottomWidth: 2,
-    borderBottomColor: '#dee2e6',
+    borderBottomColor: c.border,
   },
   icon: {
     marginBottom: 8,
@@ -200,14 +184,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: c.text,
   },
   body: {
     padding: 20,
   },
   message: {
     fontSize: 14,
-    color: '#555',
+    color: c.textLabel,
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -218,14 +202,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: c.surfaceMuted,
     borderRadius: 6,
     borderLeftWidth: 3,
     padding: 10,
     marginBottom: 8,
   },
   firstPlace: {
-    backgroundColor: '#fffbea',
+    backgroundColor: c.firstPlaceSurface,
   },
   summaryLeft: {
     flex: 1,
@@ -239,7 +223,7 @@ const styles = StyleSheet.create({
   playerName: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
+    color: c.text,
     flexShrink: 1,
   },
   rankBadges: {
@@ -253,7 +237,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   rankBadgeText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 9,
     fontWeight: 'bold',
   },
@@ -263,20 +247,20 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   positive: {
-    color: '#28a745',
+    color: c.scorePositive,
   },
   negative: {
-    color: '#dc3545',
+    color: c.scoreNegative,
   },
   neutral: {
-    color: '#6c757d',
+    color: c.scoreNeutral,
   },
   footer: {
     flexDirection: 'row',
     gap: 10,
     padding: 20,
     borderTopWidth: 1,
-    borderTopColor: '#dee2e6',
+    borderTopColor: c.border,
   },
   button: {
     flex: 1,
@@ -285,14 +269,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelButton: {
-    backgroundColor: '#6c757d',
+    backgroundColor: c.secondary,
   },
   confirmButton: {
-    backgroundColor: '#dc3545',
+    backgroundColor: c.danger,
   },
   buttonText: {
-    color: '#fff',
+    color: c.onFilled,
     fontSize: 14,
     fontWeight: 'bold',
   },
-});
+}));
