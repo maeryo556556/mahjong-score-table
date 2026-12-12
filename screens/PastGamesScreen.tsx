@@ -35,6 +35,7 @@ import type { PlayerFinalScore } from '../utils';
 import { StarIcon, TileFanIcon, TileIcon } from '../components/icons/HandDrawnIcons';
 import { isLocalSessionActive, selectRejoinableSessions } from '../liveSession';
 import type { JoinedSession } from '../liveSession';
+import { triggerHaptic } from '../haptics';
 
 interface PastGamesScreenProps {
   onSelectGame: (gameId: number) => void;
@@ -127,6 +128,7 @@ export default function PastGamesScreen({ onSelectGame, onBack, onResumeLiveGame
             deleteGames(ids);
             exitSelection();
             refreshGames();
+            triggerHaptic('warning');
           },
         },
       ]
@@ -188,18 +190,31 @@ export default function PastGamesScreen({ onSelectGame, onBack, onResumeLiveGame
     <LinearGradient colors={colors.backgroundGradient} style={styles.gradient}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={onBack}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={onBack}
+            hitSlop={HEADER_BUTTON_HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="戻る"
+          >
             <Text style={styles.backButtonText}>← 戻る</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>過去のゲーム</Text>
           {selectionMode ? (
-            <TouchableOpacity style={styles.selectButton} onPress={exitSelection} accessibilityRole="button">
+            <TouchableOpacity
+              style={styles.selectButton}
+              onPress={exitSelection}
+              hitSlop={HEADER_BUTTON_HIT_SLOP}
+              accessibilityRole="button"
+              accessibilityLabel="選択をキャンセル"
+            >
               <Text style={styles.selectButtonText}>キャンセル</Text>
             </TouchableOpacity>
           ) : selectableIds.length > 0 ? (
             <TouchableOpacity
               style={styles.selectButton}
               onPress={() => startSelection()}
+              hitSlop={HEADER_BUTTON_HIT_SLOP}
               accessibilityRole="button"
               accessibilityLabel="ゲームを選択して削除"
             >
@@ -312,7 +327,7 @@ export default function PastGamesScreen({ onSelectGame, onBack, onResumeLiveGame
                           <TouchableOpacity
                             style={styles.favoriteButton}
                             onPress={() => handleToggleFavorite(game)}
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                            hitSlop={FAVORITE_BUTTON_HIT_SLOP}
                             accessibilityRole="button"
                             accessibilityLabel={game.favorite === 1 ? 'お気に入りを解除' : 'お気に入りに登録'}
                           >
@@ -401,6 +416,10 @@ function GameTypeLabel({ playerCount }: { playerCount: number }) {
     </View>
   );
 }
+
+// タップ領域を44pt以上にするための hitSlop（Issue #121）。見た目の大きさは変えない
+const HEADER_BUTTON_HIT_SLOP = { top: 8, bottom: 8 }; // 「← 戻る」「選択」「キャンセル」: 高さ約29pt
+const FAVORITE_BUTTON_HIT_SLOP = { top: 11, bottom: 11, left: 9, right: 9 }; // 星ボタン: 26×22pt
 
 const useStyles = makeStyles(c => ({
   gradient: {
@@ -677,6 +696,7 @@ const useStyles = makeStyles(c => ({
   },
   finalScoreValue: {
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   // 色はゲーム画面の総合スコア（SummaryCards）に合わせる
   scorePositive: {

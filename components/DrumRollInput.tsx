@@ -4,6 +4,8 @@ import { makeStyles } from '../theme';
 
 interface DrumRollInputProps {
   label: string;
+  /** 読み上げラベルで使う入力値の名前（例: ポイント、チップ） */
+  valueName: string;
   value: number;
   onChange: (value: number) => void;
   min?: number;
@@ -12,6 +14,7 @@ interface DrumRollInputProps {
 
 export default function DrumRollInput({
   label,
+  valueName,
   value,
   onChange,
   min = -200,
@@ -28,18 +31,8 @@ export default function DrumRollInput({
       <Text style={styles.label}>{label}</Text>
       <View style={styles.drumRoll}>
         <View style={styles.row}>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => handleChange(10)}
-          >
-            <Text style={styles.buttonText}>+10</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => handleChange(1)}
-          >
-            <Text style={styles.buttonText}>+1</Text>
-          </TouchableOpacity>
+          <StepButton player={label} valueName={valueName} delta={10} onPress={handleChange} />
+          <StepButton player={label} valueName={valueName} delta={1} onPress={handleChange} />
         </View>
         <View style={styles.display}>
           <Text style={[
@@ -50,21 +43,36 @@ export default function DrumRollInput({
           </Text>
         </View>
         <View style={styles.row}>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => handleChange(-10)}
-          >
-            <Text style={styles.buttonText}>-10</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => handleChange(-1)}
-          >
-            <Text style={styles.buttonText}>-1</Text>
-          </TouchableOpacity>
+          <StepButton player={label} valueName={valueName} delta={-10} onPress={handleChange} />
+          <StepButton player={label} valueName={valueName} delta={-1} onPress={handleChange} />
         </View>
       </View>
     </View>
+  );
+}
+
+// ボタンの見た目は高さ約28ptのまま、上下の hitSlop でタップ領域を44pt以上にする（Issue #121）。
+// 左右は隣のボタンとの間隔が4ptしかないため広げない（幅は十分にある）
+const STEP_BUTTON_HIT_SLOP = { top: 8, bottom: 8 };
+
+function StepButton({ player, valueName, delta, onPress }: {
+  player: string;
+  valueName: string;
+  delta: number;
+  onPress: (delta: number) => void;
+}) {
+  const styles = useStyles();
+  const text = `${delta > 0 ? '+' : ''}${delta}`;
+  return (
+    <TouchableOpacity
+      style={styles.button}
+      onPress={() => onPress(delta)}
+      hitSlop={STEP_BUTTON_HIT_SLOP}
+      accessibilityRole="button"
+      accessibilityLabel={`${player}の${valueName}を${Math.abs(delta)}${delta > 0 ? '増やす' : '減らす'}`}
+    >
+      <Text style={styles.buttonText}>{text}</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -114,6 +122,7 @@ const useStyles = makeStyles(c => ({
     fontSize: 18,
     fontWeight: 'bold',
     color: c.textHeading,
+    fontVariant: ['tabular-nums'],
   },
   positive: {
     color: c.scorePositive,

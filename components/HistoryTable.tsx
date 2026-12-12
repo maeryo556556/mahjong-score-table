@@ -267,15 +267,18 @@ const useStyles = makeStyles(c => ({
     color: c.onFilled,
     fontSize: 10,
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   pointText: {
     fontSize: 13,
     fontWeight: 'bold',
     color: c.text,
+    fontVariant: ['tabular-nums'],
   },
   chipValue: {
     fontSize: 13,
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   positive: {
     color: c.scorePositive,

@@ -1,8 +1,12 @@
 import React from 'react';
 import { Alert, Modal } from 'react-native';
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import GameScreen from '../../screens/GameScreen';
 import { initDatabase, createGame, getScoreHistory, getChipHistory, getNextHanchan } from '../../database';
+import { triggerHaptic } from '../../haptics';
+
+// 触覚フィードバック（Issue #122）: 発火箇所と種類を検証するためにモックする
+jest.mock('../../haptics', () => ({ triggerHaptic: jest.fn() }));
 
 const PLAYERS = ['東家', '南家', '西家', '北家'];
 
@@ -137,6 +141,66 @@ describe('GameScreen: スコア入力 → 記録', () => {
     expect(Alert.alert).toHaveBeenCalledWith('完了', 'チップ移動を記録しました');
     const chips = Object.fromEntries(getChipHistory(gameId).map(c => [c.player_name, c.chip_point]));
     expect(chips).toEqual({ 東家: 2, 南家: -2, 西家: 0, 北家: 0 });
+  });
+});
+
+describe('GameScreen: 触覚フィードバック（Issue #122）', () => {
+  beforeEach(() => {
+    initDatabase();
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    jest.mocked(triggerHaptic).mockClear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('ドラムロールの増減では発火せず、スコアを記録したときに success を1回だけ発火する', () => {
+    const { score } = renderGame();
+    fireEvent.press(score(0).plus10);
+    fireEvent.press(score(0).plus1);
+    fireEvent.press(score(1).minus10);
+    fireEvent.press(score(1).minus1);
+    expect(triggerHaptic).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByText('スコアを記録'));
+    expect(jest.mocked(triggerHaptic).mock.calls).toEqual([['success']]);
+  });
+
+  it('スコア・チップの入力エラーでは warning を発火する', () => {
+    const { score, chip } = renderGame();
+    fireEvent.press(screen.getByText('スコアを記録')); // 全員0点
+    fireEvent.press(score(0).plus10);
+    fireEvent.press(screen.getByText('スコアを記録')); // 合計が±0でない
+    fireEvent.press(screen.getByText('チップを記録')); // 全員0
+    fireEvent.press(chip(0).plus1);
+    fireEvent.press(screen.getByText('チップを記録')); // 合計が±0でない
+    expect(jest.mocked(triggerHaptic).mock.calls).toEqual([['warning'], ['warning'], ['warning'], ['warning']]);
+  });
+
+  it('チップを記録すると success、入力のリセットでは light を発火する', () => {
+    const { chip } = renderGame();
+    fireEvent.press(chip(0).plus1);
+    fireEvent.press(chip(1).minus1);
+    fireEvent.press(screen.getByText('チップを記録'));
+    fireEvent.press(screen.getAllByText('リセット')[0]);
+    fireEvent.press(screen.getAllByText('リセット')[1]);
+    expect(jest.mocked(triggerHaptic).mock.calls).toEqual([['success'], ['light'], ['light']]);
+  });
+
+  it('半荘の記録削除を確定すると warning、キャンセルでは発火しない', () => {
+    const { score } = renderGame();
+    fireEvent.press(score(0).plus10);
+    fireEvent.press(score(1).minus10);
+    fireEvent.press(screen.getByText('スコアを記録'));
+    jest.mocked(triggerHaptic).mockClear();
+
+    fireEvent(screen.getByText('第1半荘'), 'longPress');
+    const buttons = jest.mocked(Alert.alert).mock.calls.at(-1)?.[2] ?? [];
+    act(() => buttons.find(b => b.text === 'キャンセル')?.onPress?.());
+    expect(triggerHaptic).not.toHaveBeenCalled();
+    act(() => buttons.find(b => b.text === '削除する')?.onPress?.());
+    expect(jest.mocked(triggerHaptic).mock.calls).toEqual([['warning']]);
   });
 });
 

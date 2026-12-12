@@ -132,6 +132,7 @@ const useStyles = makeStyles(c => ({
     fontSize: 20,
     fontWeight: 'bold',
     marginVertical: 6,
+    fontVariant: ['tabular-nums'],
   },
   positive: {
     color: c.scorePositive,
@@ -157,10 +158,12 @@ const useStyles = makeStyles(c => ({
     color: c.onFilled,
     fontSize: 10,
     fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
   },
   chipInfo: {
     fontSize: 11,
     color: c.textMuted,
     marginTop: 6,
+    fontVariant: ['tabular-nums'],
   },
 }));

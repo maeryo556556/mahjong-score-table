@@ -47,6 +47,7 @@ import type { ShareGameData } from '../utils';
 import { buildSessionUrl, buildJoinedSession, describeLiveViewer } from '../liveSession';
 import type { LiveViewerStatus } from '../liveSession';
 import { getLiveSessionService } from '../firebase';
+import { triggerHaptic } from '../haptics';
 import DrumRollInput from '../components/DrumRollInput';
 import HistoryTable from '../components/HistoryTable';
 import SummaryCards from '../components/SummaryCards';
@@ -342,11 +343,13 @@ export default function GameScreen({
           // 無視
         }
       }
+      triggerHaptic('success');
       Alert.alert('完了', '対局を履歴に保存しました', [
         { text: '閲覧する', onPress: () => onSavedLiveGame?.(newGameId) },
         { text: 'OK' },
       ]);
     } catch (e: unknown) {
+      triggerHaptic('error');
       Alert.alert('エラー', e instanceof Error ? e.message : '保存に失敗しました');
     }
   };
@@ -391,6 +394,7 @@ export default function GameScreen({
   const handleRecordScore = () => {
     // 全員0点チェック
     if (scoreValues.every(v => v === 0)) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', '全員0点では記録できません。ポイントを設定してください');
       return;
     }
@@ -398,6 +402,7 @@ export default function GameScreen({
     // 合計0チェック
     const total = scoreValues.reduce((sum, v) => sum + v, 0);
     if (total !== 0) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', `ポイントの合計が${total > 0 ? '+' : ''}${total}になっています。\n合計が±0になるように調整してください`);
       return;
     }
@@ -429,12 +434,14 @@ export default function GameScreen({
     setScoreValues(new Array(players.length).fill(0));
     refreshHistory();
     pushLiveUpdate();
+    triggerHaptic('success');
     Alert.alert('完了', `第${currentHanchan}半荘のスコアを記録しました`);
   };
 
   const handleRecordChip = () => {
     // 全員0チェック
     if (chipValues.every(v => v === 0)) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', 'チップ移動がありません。少なくとも1人のチップポイントを設定してください');
       return;
     }
@@ -442,6 +449,7 @@ export default function GameScreen({
     // 合計0チェック
     const total = chipValues.reduce((sum, v) => sum + v, 0);
     if (total !== 0) {
+      triggerHaptic('warning');
       Alert.alert('入力エラー', `チップの合計が${total > 0 ? '+' : ''}${total}になっています。\nチップの合計は±0になるように調整してください`);
       return;
     }
@@ -455,6 +463,7 @@ export default function GameScreen({
     setChipValues(new Array(players.length).fill(0));
     refreshHistory();
     pushLiveUpdate();
+    triggerHaptic('success');
     Alert.alert('完了', 'チップ移動を記録しました');
   };
 
@@ -473,6 +482,7 @@ export default function GameScreen({
             setCurrentHanchan(nextHanchan);
             refreshHistory();
             pushLiveUpdate();
+            triggerHaptic('warning');
           },
         },
       ]
@@ -492,6 +502,7 @@ export default function GameScreen({
             chipIds.forEach(id => deleteChip(id));
             refreshHistory();
             pushLiveUpdate();
+            triggerHaptic('warning');
           },
         },
       ]
@@ -617,6 +628,7 @@ export default function GameScreen({
       finishGame(gameId);
     }
     setShowFinishModal(false);
+    triggerHaptic('success');
     onFinish();
   };
 
@@ -645,7 +657,7 @@ export default function GameScreen({
           <View style={styles.header}>
             {isLiveViewer ? (
               <>
-                <TouchableOpacity style={[styles.backButton, isLiveMode && styles.backButtonLive]} onPress={onFinish}>
+                <TouchableOpacity style={[styles.backButton, isLiveMode && styles.backButtonLive]} onPress={onFinish} hitSlop={HEADER_BUTTON_HIT_SLOP} accessibilityRole="button" accessibilityLabel="戻る">
                   <Text style={[styles.backButtonText, isLiveMode && styles.liveModeText]}>← 戻る</Text>
                 </TouchableOpacity>
                 <Text style={[styles.headerTitle, isLiveMode && styles.liveModeText]}>{gameStartDate}</Text>
@@ -655,11 +667,18 @@ export default function GameScreen({
               </>
             ) : readOnly ? (
               <>
-                <TouchableOpacity style={styles.backButton} onPress={onFinish}>
+                <TouchableOpacity style={styles.backButton} onPress={onFinish} hitSlop={HEADER_BUTTON_HIT_SLOP} accessibilityRole="button" accessibilityLabel="戻る">
                   <Text style={styles.backButtonText}>← 戻る</Text>
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>{gameStartDate}</Text>
-                <TouchableOpacity style={styles.shareButton} onPress={handleShareGame} disabled={finishedSharePublishing}>
+                <TouchableOpacity
+                  style={styles.shareButton}
+                  onPress={handleShareGame}
+                  disabled={finishedSharePublishing}
+                  hitSlop={HEADER_BUTTON_HIT_SLOP}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: finishedSharePublishing, busy: finishedSharePublishing }}
+                >
                   <Text style={styles.shareButtonText}>{finishedSharePublishing ? '発行中…' : '共有'}</Text>
                 </TouchableOpacity>
               </>
@@ -674,6 +693,7 @@ export default function GameScreen({
                   <TouchableOpacity
                     style={[styles.headerActionButton, styles.renameButton]}
                     onPress={openRenameModal}
+                    hitSlop={HEADER_ACTION_HIT_SLOP}
                     accessibilityRole="button"
                     accessibilityLabel="名前変更"
                   >
@@ -681,11 +701,21 @@ export default function GameScreen({
                     <Text style={styles.headerActionButtonText}>名前変更</Text>
                   </TouchableOpacity>
                   {onSuspend && (
-                    <TouchableOpacity style={[styles.headerActionButton, styles.suspendButton]} onPress={handleSuspendGame}>
+                    <TouchableOpacity
+                      style={[styles.headerActionButton, styles.suspendButton]}
+                      onPress={handleSuspendGame}
+                      hitSlop={HEADER_ACTION_HIT_SLOP}
+                      accessibilityRole="button"
+                    >
                       <Text style={styles.headerActionButtonText}>中断</Text>
                     </TouchableOpacity>
                   )}
-                  <TouchableOpacity style={[styles.headerActionButton, styles.finishButton]} onPress={handleFinishGame}>
+                  <TouchableOpacity
+                    style={[styles.headerActionButton, styles.finishButton]}
+                    onPress={handleFinishGame}
+                    hitSlop={HEADER_ACTION_HIT_SLOP}
+                    accessibilityRole="button"
+                  >
                     <Text style={styles.headerActionButtonText}>ゲーム終了</Text>
                   </TouchableOpacity>
                 </View>
@@ -725,6 +755,9 @@ export default function GameScreen({
                   style={[styles.liveBannerButton, savedLiveGameId !== null && styles.liveBannerButtonDisabled]}
                   onPress={handleSaveLiveGame}
                   disabled={savedLiveGameId !== null}
+                  hitSlop={LIVE_BANNER_BUTTON_HIT_SLOP}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: savedLiveGameId !== null }}
                 >
                   <Text style={styles.liveBannerButtonText}>
                     {savedLiveGameId !== null ? '保存済み' : '対局を履歴に保存'}
@@ -758,6 +791,7 @@ export default function GameScreen({
             <TouchableOpacity
               style={styles.liveBanner}
               onPress={() => setShowLiveModal(true)}
+              accessibilityRole="button"
             >
               <View style={styles.iconTitleRow}>
                 <BroadcastIcon size={18} />
@@ -823,6 +857,7 @@ export default function GameScreen({
                     <DrumRollInput
                       key={index}
                       label={player}
+                      valueName="ポイント"
                       value={scoreValues[index]}
                       onChange={(value) => handleScoreChange(index, value)}
                     />
@@ -831,11 +866,22 @@ export default function GameScreen({
                 <View style={styles.buttonRow}>
                   <TouchableOpacity
                     style={[styles.recordButton, styles.resetButton, { flex: 1 }]}
-                    onPress={() => setScoreValues(new Array(players.length).fill(0))}
+                    onPress={() => {
+                      setScoreValues(new Array(players.length).fill(0));
+                      triggerHaptic('light');
+                    }}
+                    hitSlop={RECORD_BUTTON_HIT_SLOP}
+                    accessibilityRole="button"
+                    accessibilityLabel="ポイント入力をリセット"
                   >
                     <Text style={styles.resetButtonText}>リセット</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={[styles.recordButton, styles.scoreButton, { flex: 2 }]} onPress={handleRecordScore}>
+                  <TouchableOpacity
+                    style={[styles.recordButton, styles.scoreButton, { flex: 2 }]}
+                    onPress={handleRecordScore}
+                    hitSlop={RECORD_BUTTON_HIT_SLOP}
+                    accessibilityRole="button"
+                  >
                     <Text style={styles.recordButtonText}>スコアを記録</Text>
                   </TouchableOpacity>
                 </View>
@@ -862,6 +908,7 @@ export default function GameScreen({
                     <DrumRollInput
                       key={index}
                       label={player}
+                      valueName="チップ"
                       value={chipValues[index]}
                       onChange={(value) => handleChipChange(index, value)}
                     />
@@ -870,13 +917,21 @@ export default function GameScreen({
                 <View style={styles.buttonRow}>
                   <TouchableOpacity
                     style={[styles.recordButton, styles.resetButton, { flex: 1 }]}
-                    onPress={() => setChipValues(new Array(players.length).fill(0))}
+                    onPress={() => {
+                      setChipValues(new Array(players.length).fill(0));
+                      triggerHaptic('light');
+                    }}
+                    hitSlop={RECORD_BUTTON_HIT_SLOP}
+                    accessibilityRole="button"
+                    accessibilityLabel="チップ移動をリセット"
                   >
                     <Text style={styles.resetButtonText}>リセット</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.recordButton, styles.chipButton, { flex: 2 }]}
                     onPress={handleRecordChip}
+                    hitSlop={RECORD_BUTTON_HIT_SLOP}
+                    accessibilityRole="button"
                   >
                     <Text style={[styles.recordButtonText, styles.chipButtonText]}>チップを記録</Text>
                   </TouchableOpacity>
@@ -958,12 +1013,13 @@ export default function GameScreen({
                     </View>
                   ))}
                   <View style={[styles.shareModalButtons, styles.renameModalButtons]}>
-                    <TouchableOpacity style={[styles.shareModalButton, styles.shareModalShareButton]} onPress={handleConfirmRename}>
+                    <TouchableOpacity style={[styles.shareModalButton, styles.shareModalShareButton]} onPress={handleConfirmRename} accessibilityRole="button">
                       <Text style={styles.shareModalButtonText}>変更する</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.shareModalButton, styles.shareModalCloseButton]}
                       onPress={closeRenameModal}
+                      accessibilityRole="button"
                     >
                       <Text style={styles.shareModalCloseText}>キャンセル</Text>
                     </TouchableOpacity>
@@ -991,12 +1047,14 @@ export default function GameScreen({
                   <TouchableOpacity
                     style={[styles.shareModalButton, styles.shareModalCopyButton]}
                     onPress={handleCopyLiveCode}
+                    accessibilityRole="button"
                   >
                     <Text style={styles.shareModalButtonText}>コードをコピー</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.shareModalButton, styles.shareModalCloseButton]}
                     onPress={closeLiveModal}
+                    accessibilityRole="button"
                   >
                     <Text style={styles.shareModalCloseText}>閉じる</Text>
                   </TouchableOpacity>
@@ -1023,18 +1081,21 @@ export default function GameScreen({
                   <TouchableOpacity
                     style={[styles.shareModalButton, styles.shareModalShareButton]}
                     onPress={handleShareFinishedShareCode}
+                    accessibilityRole="button"
                   >
                     <Text style={styles.shareModalButtonText}>送信する</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.shareModalButton, styles.shareModalCopyButton]}
                     onPress={handleCopyFinishedShareCode}
+                    accessibilityRole="button"
                   >
                     <Text style={styles.shareModalButtonText}>コードをコピー</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.shareModalButton, styles.shareModalCloseButton]}
                     onPress={closeFinishedShareModal}
+                    accessibilityRole="button"
                   >
                     <Text style={styles.shareModalCloseText}>閉じる</Text>
                   </TouchableOpacity>
@@ -1044,7 +1105,13 @@ export default function GameScreen({
           </Modal>
         )}
         <Animated.View style={[styles.scrollTopButton, { opacity: scrollTopButtonOpacity }]} pointerEvents={showScrollTop ? 'auto' : 'none'}>
-          <TouchableOpacity onPress={scrollToTop} style={styles.scrollTopTouchable} activeOpacity={0.7}>
+          <TouchableOpacity
+            onPress={scrollToTop}
+            style={styles.scrollTopTouchable}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="ページの先頭へ戻る"
+          >
             <Text style={styles.scrollTopIcon}>↑</Text>
           </TouchableOpacity>
         </Animated.View>
@@ -1052,6 +1119,13 @@ export default function GameScreen({
     </LinearGradient>
   );
 }
+
+// タップ領域を44pt以上にするための hitSlop（Issue #121）。見た目の大きさは変えない。
+// 左右に並ぶボタンは間隔が狭く重なってしまうため、上下だけ広げる
+const HEADER_BUTTON_HIT_SLOP = { top: 8, bottom: 8 }; // 「← 戻る」「共有」: 高さ約29pt
+const HEADER_ACTION_HIT_SLOP = { top: 5, bottom: 5 }; // 名前変更・中断・ゲーム終了: 高さ34pt
+const RECORD_BUTTON_HIT_SLOP = { top: 4, bottom: 4 }; // リセット・記録: 高さ約41pt
+const LIVE_BANNER_BUTTON_HIT_SLOP = { top: 4, bottom: 4 }; // 対局を履歴に保存: 高さ約37pt
 
 const useStyles = makeStyles(c => ({
   gradient: {
@@ -1073,6 +1147,7 @@ const useStyles = makeStyles(c => ({
     fontSize: 24,
     fontWeight: 'bold',
     color: c.onBackground,
+    fontVariant: ['tabular-nums'],
   },
   headerTitleShrink: {
     flexShrink: 1,
@@ -1157,6 +1232,7 @@ const useStyles = makeStyles(c => ({
   totalPreview: {
     fontSize: 12,
     color: c.scorePositive,
+    fontVariant: ['tabular-nums'],
   },
   totalPreviewError: {
     color: c.scoreNegative,
@@ -1358,6 +1434,7 @@ const useStyles = makeStyles(c => ({
     textAlign: 'center',
     marginBottom: 8,
     fontFamily: 'monospace',
+    fontVariant: ['tabular-nums'],
   },
   liveExpiresText: {
     fontSize: 12,

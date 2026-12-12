@@ -314,6 +314,9 @@ export default function SetupScreen({
             <TouchableOpacity
               style={styles.helpButton}
               onPress={() => { setGuideIndex(0); setShowGuide(true); }}
+              hitSlop={HELP_BUTTON_HIT_SLOP}
+              accessibilityRole="button"
+              accessibilityLabel="使い方"
             >
               <Text style={styles.helpButtonText}>?</Text>
               <Text style={styles.helpButtonLabel}>使い方</Text>
@@ -329,6 +332,7 @@ export default function SetupScreen({
                   key={game.id}
                   style={styles.suspendedGameCard}
                   onPress={() => onResumeGame(game.id)}
+                  accessibilityRole="button"
                 >
                   <View style={styles.suspendedGameHeader}>
                     <Text style={styles.suspendedGameDate}>{game.start_date}</Text>
@@ -360,6 +364,8 @@ export default function SetupScreen({
                 <TouchableOpacity
                   style={[styles.typeButton, playerCount === 4 && styles.typeButtonActive]}
                   onPress={() => handlePlayerCountChange(4)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: playerCount === 4 }}
                 >
                   <TileIcon size={30} style={styles.typeButtonIcon} />
                   <Text style={[styles.typeButtonText, playerCount === 4 && styles.typeButtonTextActive]}>
@@ -369,6 +375,8 @@ export default function SetupScreen({
                 <TouchableOpacity
                   style={[styles.typeButton, playerCount === 3 && styles.typeButtonActive]}
                   onPress={() => handlePlayerCountChange(3)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: playerCount === 3 }}
                 >
                   <TileFanIcon size={30} style={styles.typeButtonIcon} />
                   <Text style={[styles.typeButtonText, playerCount === 3 && styles.typeButtonTextActive]}>
@@ -395,12 +403,13 @@ export default function SetupScreen({
                     }}
                     placeholder="名前を入力"
                     placeholderTextColor={colors.inputPlaceholder}
+                    accessibilityLabel={`プレイヤー${index + 1}の名前`}
                   />
                 </View>
               ))}
             </View>
 
-            <TouchableOpacity style={[styles.startButton, { marginTop: 4 }]} onPress={handleStartGame}>
+            <TouchableOpacity style={[styles.startButton, { marginTop: 4 }]} onPress={handleStartGame} accessibilityRole="button">
               <Text style={styles.startButtonText}>ゲーム開始</Text>
             </TouchableOpacity>
           </View>
@@ -410,6 +419,7 @@ export default function SetupScreen({
             <TouchableOpacity
               style={[styles.startButton, styles.importButton]}
               onPress={() => setShowImportModal(true)}
+              accessibilityRole="button"
             >
               <Text style={styles.startButtonText}>ゲームを取り込む</Text>
             </TouchableOpacity>
@@ -418,6 +428,7 @@ export default function SetupScreen({
               <TouchableOpacity
                 style={[styles.startButton, styles.secondaryButton, styles.buttonMarginTop]}
                 onPress={onViewPastGames}
+                accessibilityRole="button"
               >
                 <Text style={styles.startButtonText}>過去のゲームを見る</Text>
               </TouchableOpacity>
@@ -476,12 +487,15 @@ export default function SetupScreen({
                   ]}
                   onPress={handleImport}
                   disabled={importCode.length < SESSION_CODE_LENGTH}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: importCode.length < SESSION_CODE_LENGTH }}
                 >
                   <Text style={styles.importModalButtonText}>取り込む</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.importModalButton, styles.importModalCancelButton]}
                   onPress={closeImportModal}
+                  accessibilityRole="button"
                 >
                   <Text style={styles.importModalCancelText}>キャンセル</Text>
                 </TouchableOpacity>
@@ -533,7 +547,9 @@ export default function SetupScreen({
                   style={styles.guideNavButton}
                   onPress={() => goToGuidePage(guideIndex - 1)}
                   disabled={guideIndex === 0}
+                  hitSlop={GUIDE_NAV_HIT_SLOP}
                   accessibilityRole="button"
+                  accessibilityState={{ disabled: guideIndex === 0 }}
                   accessibilityLabel="前のページ"
                 >
                   <Text style={[styles.guideNavText, { color: guideTheme(guideIndex).accent }, guideIndex === 0 && styles.guideNavTextDisabled]}>←</Text>
@@ -558,6 +574,7 @@ export default function SetupScreen({
                   <TouchableOpacity
                     style={[styles.guideNavButton, { backgroundColor: guideTheme(guideIndex).accent }]}
                     onPress={() => goToGuidePage(guideIndex + 1)}
+                    hitSlop={GUIDE_NAV_HIT_SLOP}
                     accessibilityRole="button"
                     accessibilityLabel="次のページ"
                   >
@@ -567,6 +584,7 @@ export default function SetupScreen({
                   <TouchableOpacity
                     style={[styles.guideNavButton, { backgroundColor: guideTheme(guideIndex).accent }]}
                     onPress={() => setShowGuide(false)}
+                    hitSlop={GUIDE_NAV_HIT_SLOP}
                     accessibilityRole="button"
                   >
                     <Text style={[styles.guideNavText, styles.guideNavNextText, styles.guideNavCloseText]}>閉じる</Text>
@@ -580,6 +598,10 @@ export default function SetupScreen({
     </LinearGradient>
   );
 }
+
+// タップ領域を44pt以上にするための hitSlop（Issue #121）。見た目の大きさは変えない
+const HELP_BUTTON_HIT_SLOP = { top: 4, bottom: 4, left: 2, right: 2 }; // 「? 使い方」: 40×約40pt
+const GUIDE_NAV_HIT_SLOP = { top: 5, bottom: 5 }; // 使い方ガイドの前へ／次へ／閉じる: 高さ約35pt
 
 const useStyles = makeStyles(c => ({
   gradient: {
@@ -829,6 +851,7 @@ const useStyles = makeStyles(c => ({
     fontWeight: 'bold',
     color: c.textHeading,
     fontFamily: 'monospace',
+    fontVariant: ['tabular-nums'],
   },
   // 枠の上に重ねた透明な入力欄（タップでキーボードを開く）
   codeHiddenInput: {
@@ -961,6 +984,7 @@ const useStyles = makeStyles(c => ({
   guidePageText: {
     fontSize: 11,
     color: GUIDE_CHROME.pageText,
+    fontVariant: ['tabular-nums'],
   },
 }));
 
