@@ -8,6 +8,7 @@ App Store と Google Play の掲載に使う文案・素材・申告の案をま
 | --- | --- |
 | [app-store.md](app-store.md) | App Store の掲載文の ASO 見直し（変更前 → 変更後と理由、文字数、スクリーンショットの並び順と見出しの案） |
 | [google-play.md](google-play.md) | Google Play の掲載文・グラフィック素材・掲載項目のチェックリスト |
+| [play-console-checklist.md](play-console-checklist.md) | Play Console の入力欄にそのまま貼れる値の一覧、プライバシーポリシーの公開方法の提案、クローズド テスト開始までの残タスク（Issue #128） |
 | [android-screenshots.md](android-screenshots.md) | Android のスクリーンショットの撮影チェックリスト |
 | [privacy-policy.md](privacy-policy.md) | プライバシーポリシーの準備（根拠・確認事項・公開の手順） |
 | [privacy-policy-ja.md](privacy-policy-ja.md) | プライバシーポリシーの文案（未公開） |
@@ -56,7 +57,7 @@ python3 generate_assets.py --play-only
 - ✅ フィーチャーグラフィック（1024×500）
 - ✅ アプリアイコン（512×512）
 - ☐ Android の実機でスクリーンショットを撮り、`python3 generate_assets.py --play-only` で仕上げる（[android-screenshots.md](android-screenshots.md)）
-- ☐ デベロッパー アカウントの本人確認を終える
+- ✅ デベロッパー アカウントの本人確認を終える（2026-12-14 完了。事業者ステータスは「非事業者」）
 - ☐ 連絡先メールアドレス・カテゴリ・タグを入力する（[google-play.md](google-play.md) の 3 章）
 - ☐ アプリのコンテンツ（広告・アクセス権・コンテンツのレーティング・ターゲット ユーザー層・データ セーフティ）を回答する
 - ☐ 個人アカウントの場合、製品版の前に必要なクローズド テストの条件を確認する
